@@ -24,7 +24,7 @@
       <!-- Major -->
       <mat-form-field appearance="outline" class="w-full">
         <mat-label>Filière</mat-label>
-        <mat-icon matPrefix class="text-[#015F78] mr-2">school</mat-icon>
+        <mat-icon matPrefix class="text-[#015F78] mr-2">School</mat-icon>
         <mat-select [(ngModel)]="selectedMajorId" (selectionChange)="onMajorChange()">
           <mat-option *ngFor="let major of majors" [value]="major.id">{{ major.name }}</mat-option>
         </mat-select>
@@ -58,7 +58,7 @@
 
       <!-- Session Type -->
       <mat-form-field appearance="outline" class="w-full">
-        <mat-label>Type de session</mat-label>
+        <mat-label>type de session</mat-label>
         <mat-select [(ngModel)]="selectedSessionType">
           <mat-option *ngFor="let session of sessionTypes" [value]="session">{{ session }}</mat-option>
         </mat-select>
