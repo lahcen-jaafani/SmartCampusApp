@@ -4,7 +4,7 @@
     <mat-card-header class="mb-6">
       <mat-card-title class="text-2xl font-bold text-[#015F78] flex items-center gap-2">
         <mat-icon class="text-[#015F78]">school</mat-icon>
-        Voir les notes filtrées par filière, par module et par année universitaire.
+        les notes filtrées par filière, par module et par année universitaire.
       </mat-card-title>
     </mat-card-header>
 
@@ -12,7 +12,7 @@
     <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
       <!-- Academic Year -->
       <mat-form-field appearance="outline" class="w-full">
-        <mat-label>Année universitaire</mat-label>
+        <mat-label>année universitaire</mat-label>
         <mat-select [(ngModel)]="selectedYear" (selectionChange)="onSemesterOrYearChange()">
           <mat-option *ngFor="let year of years" [value]="year">{{ year }}</mat-option>
         </mat-select>
