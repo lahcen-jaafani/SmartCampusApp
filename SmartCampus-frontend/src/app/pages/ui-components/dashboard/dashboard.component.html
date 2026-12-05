@@ -6,7 +6,7 @@
         <mat-icon>dashboard</mat-icon>
         <span>Tableau de bord SmartCampus</span>
       </div>
-      <h1 class="hero-title">Bienvenue, Administrateur</h1>
+      <h1 class="hero-title">Bienvenue</h1>
       <p class="hero-subtitle">
         Voici un aperçu des activités de votre établissement. Suivez les performances et la répartition des utilisateurs en temps réel.
       </p>
@@ -21,7 +21,7 @@
 
   <div class="max-w-7xl mx-auto px-4 py-8 relative z-10">
 
-    <!-- KPI CARDS ROW -->
+    
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 mb-8 animate-fade-in-up">
       
       <!-- Total Users -->
@@ -32,7 +32,7 @@
             <div class="flex items-center gap-1 mt-1">
               <span class="text-xs font-bold text-[#015F78]">{{ formatNumber(totalUsers) }}</span>
               <span class="text-xs font-medium text-green-600 flex items-center gap-1">
-                <mat-icon class="text-xs">trending_up</mat-icon>
+                <mat-icon class="text-xs">trending_Up/mat-icon>
                 {{ growthRate }}%
               </span>
             </div>
@@ -44,7 +44,7 @@
         <div class="w-full bg-gray-100 rounded-full h-2 mb-2">
           <div class="bg-[#015F78] h-2 rounded-full" [style.width.%]="getPercentage(totalUsers, totalUsers)"></div>
         </div>
-        <span class="text-xs text-gray-500">100% des utilisateurs</span>
+        <span class="text-xs text-gray-500">99% des utilisateurs</span>
       </mat-card>
 
       <!-- Students -->
