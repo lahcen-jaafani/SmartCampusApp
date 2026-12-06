@@ -249,3 +249,5 @@ export class NotesForProfComponent implements OnInit {
 }
 
 // SC-90 : Composant du CRUD des notes (liste, creation/modification, vue etudiant) - appels via NoteService
+
+// SC-91 : Utilise NoteDto / NoteRequestDTO ainsi que les enums ExamType et SessionType
