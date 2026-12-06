@@ -298,3 +298,5 @@ export class DashboardComponent implements OnInit {
 =======
 // SC-104: Dashboard with ApexCharts (donut + bar charts)
 >>>>>>> 43a746ce87549b5f599365482167ce75df30e4bb
+
+// SC-104 : Tableau de bord : cartes KPI, graphiques et appel a l'API de statistiques
