@@ -373,3 +373,5 @@ export class NotesComponent implements OnInit, OnDestroy {
     }
   }
 }
+
+// SC-90 : Composant du CRUD des notes (liste, creation/modification, vue etudiant) - appels via NoteService
