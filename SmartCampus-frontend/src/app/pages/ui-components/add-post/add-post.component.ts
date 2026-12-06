@@ -90,3 +90,5 @@ export class AddPostComponent {
       .subscribe(posts => this.posts = posts);
   }
 }
+
+// SC-105 : Fil d'actualite : liste, detail et creation/modification des publications selon les permissions
