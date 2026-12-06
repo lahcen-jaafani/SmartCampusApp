@@ -154,3 +154,5 @@ export class EditNoteDialogComponent {
     this.dialogRef.close(updatedNote);
   }
 }
+
+// SC-91 : Utilise NoteDto / NoteRequestDTO ainsi que les enums ExamType et SessionType
