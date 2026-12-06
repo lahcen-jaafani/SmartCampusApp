@@ -159,3 +159,5 @@ export class NoteForAdminComponent implements OnInit{
     this.loadModules();
   }
 }
+
+// SC-90 : Composant du CRUD des notes (liste, creation/modification, vue etudiant) - appels via NoteService

@@ -240,3 +240,5 @@ export class NoteForStudentComponent {
 
   nom: string;
 }
+
+// SC-90 : Composant du CRUD des notes (liste, creation/modification, vue etudiant) - appels via NoteService
