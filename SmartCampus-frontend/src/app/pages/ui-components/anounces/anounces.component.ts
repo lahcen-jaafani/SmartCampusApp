@@ -129,3 +129,5 @@ export class AnouncesComponent extends GenericCrudComponent<Anounce> {
 =======
 }// SC-105: Posts page, add-post, announcements list & detail
 >>>>>>> 43a746ce87549b5f599365482167ce75df30e4bb
+
+// SC-105 : Fil d'actualite : liste, detail et creation/modification des publications selon les permissions

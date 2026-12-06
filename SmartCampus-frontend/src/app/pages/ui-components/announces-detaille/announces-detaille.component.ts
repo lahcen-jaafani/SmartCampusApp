@@ -51,3 +51,5 @@ export class AnonceCrudComponent extends GenericCrudComponent<Anounce> implement
     }
   }
 }
+
+// SC-105 : Fil d'actualite : liste, detail et creation/modification des publications selon les permissions
