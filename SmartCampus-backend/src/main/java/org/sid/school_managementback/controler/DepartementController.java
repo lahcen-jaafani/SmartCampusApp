@@ -36,7 +36,15 @@ public class DepartementController extends GenericController<DepartementDTO, Lon
     ) throws IOException {
 
         if (imageFile != null && !imageFile.isEmpty()) {
-            String fileName = UUID.randomUUID() + "_" + imageFile.getOriginalFilename();
+            String original = imageFile.getOriginalFilename();
+            String extension = "";
+            if (original != null && original.contains(".")) {
+                String ext = original.substring(original.lastIndexOf('.')).toLowerCase();
+                if (ext.matches("\\.[a-z0-9]{1,5}")) {
+                    extension = ext;
+                }
+            }
+            String fileName = UUID.randomUUID() + extension;
             Path uploadPath = Paths.get("uploads/posts");
 
             if (!Files.exists(uploadPath)) {
