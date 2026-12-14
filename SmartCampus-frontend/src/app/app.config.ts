@@ -60,7 +60,4 @@ export const appConfig: ApplicationConfig = {
     ),
   ],
 };
-<<<<<<< HEAD
-=======
-// SC-106: i18n with ngx-translate (fr/en/de/es)
->>>>>>> 43a746ce87549b5f599365482167ce75df30e4bb
+
