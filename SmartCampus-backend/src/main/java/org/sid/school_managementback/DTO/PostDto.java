@@ -33,10 +33,9 @@ public class PostDto extends BaseDto {
 
     private LocalDateTime dateCreation;
 
-<<<<<<< HEAD
-=======
+
     private boolean pinned = false;
 
->>>>>>> 43a746ce87549b5f599365482167ce75df30e4bb
+
     private StudentDto auteur ; // ou un UserDto simplifié si besoin
 }
