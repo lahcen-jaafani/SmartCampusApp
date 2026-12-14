@@ -3,7 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
 export class GenericService<T, ID> {
-  constructor(protected http: HttpClient, private baseUrl: string) {}
+  constructor(public http: HttpClient, private baseUrl: string) {}
 
   getAll(): Observable<T[]> {
     return this.http.get<T[]>(this.baseUrl);

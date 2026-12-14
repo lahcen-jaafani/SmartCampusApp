@@ -1,7 +1,7 @@
 import { environment } from '../../../../environments/environment';
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { HttpClientModule } from '@angular/common/http';
+import {HttpClient, HttpClientModule} from '@angular/common/http';
 import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
@@ -40,7 +40,7 @@ export class AnouncesComponent extends GenericCrudComponent<Anounce> {
   currentPage: number = 0;
   itemsPerPage: number = 3;
 
-  constructor(protected override service: AnounceService, protected authService: AuthService) {
+  constructor(protected override service: AnounceService, protected authService: AuthService,private http: HttpClient) {
     super(service);
   }
 
