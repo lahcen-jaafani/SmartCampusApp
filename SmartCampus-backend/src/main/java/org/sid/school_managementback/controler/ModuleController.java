@@ -36,7 +36,7 @@ public class ModuleController extends GenericController<ModuleDto, Long> {
   //  public List<ModuleDto> getModulesByMajorAndProfessor(@PathVariable Long majorId, @PathVariable Long professorId) {
      //   return moduleService.getModulesByMajorAndProfessor(majorId, professorId);
  //   }
-
+// Récupérer la liste des modules associés à un professeur.
     @GetMapping("/professeur/{professeurId}")
     public ResponseEntity<List<ModuleDto>> getModulesByProfesseur(
             @PathVariable Long professeurId) {
