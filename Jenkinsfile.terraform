@@ -1,0 +1,56 @@
+pipeline {
+  agent any
+  options { timestamps(); disableConcurrentBuilds() }
+  parameters {
+    booleanParam(name: 'DESTROY', defaultValue: false,
+                 description: 'Detruire l infrastructure a la fin')
+  }
+  environment {
+    TF_IN_AUTOMATION = 'true'
+    TF_INPUT         = '0'
+  }
+  stages {
+    stage('Checkout') { steps { checkout scm } }
+    stage('Terraform init') {
+      steps { dir('infra/terraform') {
+        sh 'terraform version'
+        sh 'terraform init -input=false'
+      } }
+    }
+    stage('Format et validation') {
+      steps { dir('infra/terraform') {
+        sh 'terraform fmt -check -recursive'
+        sh 'terraform validate'
+      } }
+    }
+    stage('Plan') {
+      steps { dir('infra/terraform') {
+        sh 'terraform plan -input=false -out=tfplan'
+        sh 'terraform show tfplan'
+      } }
+    }
+    stage('Approbation') {
+      steps { input message: 'Appliquer ce plan Terraform ?', ok: 'Appliquer' }
+    }
+    stage('Apply') {
+      steps { dir('infra/terraform') {
+        sh 'terraform apply -input=false tfplan'
+      } }
+    }
+    stage('Verify') {
+      steps { dir('infra/terraform') {
+        sh 'terraform output'
+        sh 'terraform state list'
+        sh 'docker ps --filter name=smartcampus-dev'
+        sh 'curl -fsS -o /dev/null -w "front: %{http_code}\\n" http://127.0.0.1:8081'
+        sh 'curl -fsS -o /dev/null -w "demo: %{http_code}\\n" http://127.0.0.1:8082'
+      } }
+    }
+    stage('Destroy') {
+      when { expression { params.DESTROY } }
+      steps { dir('infra/terraform') {
+        sh 'terraform destroy -input=false -auto-approve'
+      } }
+    }
+  }
+}
