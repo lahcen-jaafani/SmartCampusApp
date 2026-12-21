@@ -48,7 +48,7 @@ pipeline {
             steps {
                 sh 'docker ps --filter name=smartcampus-dev'
                 sh 'sleep 3; curl -fsS http://127.0.0.1:8081 > /dev/null && echo "front OK"'
-                sh 'curl -fsS http://127.0.0.1:8083 > /dev/null && echo "demo OK"'
+                sh 'curl -fsS http://127.0.0.1:8082 > /dev/null && echo "demo OK"'
             }
         }
     }
