@@ -12,7 +12,15 @@
     <artifactId>smartcampus</artifactId>
     <version>0.0.1-SNAPSHOT</version>
     <name>smartcampus</name>
+<<<<<<< HEAD
     <description>smart-Campuss-App</description>
+=======
+
+
+
+    <description>smart-Campuss-App</description>
+
+>>>>>>> 6aa4c05 (ajouter lea configuration par ansible)
     <url/>
     <licenses>
         <license/>
