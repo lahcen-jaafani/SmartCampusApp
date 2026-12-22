@@ -1,7 +1,9 @@
 package org.sid.school_managementback;
 
 import org.sid.school_managementback.Repository.AdminRepository;
+import org.sid.school_managementback.Repository.ProfRepository;
 import org.sid.school_managementback.entity.Admin;
+import org.sid.school_managementback.entity.Professor;
 import org.sid.school_managementback.entity.RoleName;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
@@ -20,6 +22,33 @@ public class SchoolManagementBackApplication {
         SpringApplication.run(SchoolManagementBackApplication.class, args);
     }
     @Bean
+    CommandLineRunner initProfessor(
+            ProfRepository professorRepository,
+            PasswordEncoder passwordEncoder
+    ) {
+        return args -> {
+
+            String profEmail = "prof@school.com";
+
+            if (professorRepository.existsByEmail(profEmail)) {
+                System.out.println("ℹ️ Professor already exists");
+                return;
+            }
+
+            Professor prof = new Professor();
+            prof.setFirstName("Default");
+            prof.setLastName("Professor");
+            prof.setEmail(profEmail);
+            prof.setPassword(passwordEncoder.encode("prof@123"));
+            prof.setRole(RoleName.PROFESSOR);
+            prof.setPhoneNumber("0600000001");
+
+            professorRepository.save(prof);
+
+            System.out.println("✅ Professor account created successfully");
+        };
+    }
+    @Bean
     CommandLineRunner initAdmin(
             AdminRepository adminRepository,
             PasswordEncoder passwordEncoder
@@ -27,7 +56,7 @@ public class SchoolManagementBackApplication {
         return args -> {
 
             String adminEmail = "admin@school.com";
-
+ 
             // Vérifier si l'admin existe déjà
             if (adminRepository.findByEmail(adminEmail).isEmpty()) {
 

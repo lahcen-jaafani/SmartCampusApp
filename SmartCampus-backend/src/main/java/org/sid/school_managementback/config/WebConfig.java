@@ -13,11 +13,12 @@ public class WebConfig implements WebMvcConfigurer {
                 .addResourceLocations("file:uploads/");
     }
 
-   @Override
+    @Override
 public void addCorsMappings(CorsRegistry registry) {
     registry.addMapping("/**")
-            .allowedOriginPatterns("http://192.168.49.*:*", "http://localhost:*")
+            .allowedOriginPatterns("http://192.168.49.*:*", "http://localhost:*", "http://localhost/*","http://localhost")
             .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS")
-            .allowedHeaders("*");
+            .allowedHeaders("*")
+            .allowCredentials(true);
 }
 }
