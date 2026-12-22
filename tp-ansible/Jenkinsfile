@@ -1,56 +1,34 @@
-
 pipeline {
-    agent any
+  agent any
 
-    stages {
-
-        stage('Infrastructure') {
-            steps {
-                dir('TP6-ansible/terraform') {
-                    sh '''
-                        pwd
-                        ls -la
-
-                        terraform init -input=false
-                        terraform validate
-                        terraform apply -auto-approve -input=false
-
-                        mkdir -p ../../TP6-ansible/ansible/inventaire
-
-                        terraform output -raw inventaire \
-                          > ../../TP6-ansible/ansible/inventaire/hosts.ini
-                    '''
-                }
-            }
+  stages {
+    stage('Infrastructure') {
+      steps {
+        dir('tp-ansible/terraform') {
+          sh 'terraform init -input=false'
+          sh 'terraform apply -auto-approve -input=false'
+          sh 'mkdir -p ../ansible/inventaire && terraform output -raw inventaire > ../ansible/inventaire/hosts.ini'
         }
-
-        stage('Configuration') {
-            steps {
-                dir('TP6-ansible/ansible') {
-                    withCredentials([
-                        sshUserPrivateKey(
-                            credentialsId: 'smartcampus-ssh',
-                            keyFileVariable: 'ANSIBLE_PRIVATE_KEY_FILE'
-                        ),
-                        file(
-                            credentialsId: 'vault-pass',
-                            variable: 'ANSIBLE_VAULT_PASSWORD_FILE'
-                        )
-                    ]) {
-                        sh '''
-                            ansible-playbook site.yml --syntax-check
-                            ansible-lint site.yml
-                            ansible-playbook site.yml
-                        '''
-                    }
-                }
-            }
-        }
+      }
     }
 
-    post {
-        failure {
-            echo 'Echec : verifier les logs Jenkins.'
+    stage('Configuration') {
+      steps {
+        dir('tp-ansible/ansible') {
+          withCredentials([
+            sshUserPrivateKey(credentialsId: 'smartcampus-ssh', keyFileVariable: 'ANSIBLE_PRIVATE_KEY_FILE'),
+            file(credentialsId: 'vault-pass', variable: 'ANSIBLE_VAULT_PASSWORD_FILE')
+          ]) {
+            sh 'ansible-playbook -i inventaire/hosts.ini site.yml --syntax-check'
+            sh 'ansible-lint site.yml'
+            sh 'ansible-playbook -i inventaire/hosts.ini site.yml'
+          }
         }
+      }
     }
+  }
+
+  post {
+    failure { echo 'Échec : lire le journal du stage en erreur' }
+  }
 }
