@@ -97,7 +97,7 @@
             <mat-icon class="text-[#015F78]">upload</mat-icon> Importer Excel
           </button>
         </label>
-        <button mat-raised-button color="primary" (click)="importStudents()" [disabled]="!selectedFile || isImporting" class="import-btn">
+        <button mat-raised-button type="button" color="primary" (click)="importStudents()" [disabled]="!selectedFile || isImporting" class="import-btn">
           <mat-icon class="text-white">file_download</mat-icon> Importer les étudiants
         </button>
       </div>

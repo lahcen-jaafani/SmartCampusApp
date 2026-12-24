@@ -14,7 +14,7 @@ import { TranslateModule } from '@ngx-translate/core';
 import { TablerIconsModule } from 'angular-tabler-icons';
 import { MaterialModule } from 'src/app/material.module';
 import { CommonModule } from '@angular/common';
-import {AuthService} from "../../../../components/services/auth.service";
+import {AuthService} from "../../../../services/auth.service";
 
 @Component({
   selector: 'app-nav-item',

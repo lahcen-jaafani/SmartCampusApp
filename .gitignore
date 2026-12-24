@@ -1,4 +1,3 @@
-
 # Terraform (TP6)
 **/.terraform/
 *.tfstate
@@ -8,3 +7,27 @@ tfplan*
 *.tfvars
 *.tfvars.json
 crash.log
+
+# Ansible secrets
+**/.vault_pass
+
+# Angular / Node
+node_modules/
+dist/
+.angular/
+
+# Spring Boot / Maven
+target/
+*.log
+*.pid
+SmartCampus-backend/app.jar
+
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# OS & editor temp files
+.DS_Store
+*~
+\#*\#

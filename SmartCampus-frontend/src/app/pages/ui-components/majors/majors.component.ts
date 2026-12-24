@@ -2,8 +2,8 @@ import { environment } from '../../../../environments/environment';
 import { Component } from '@angular/core';
 import { GenericCrudComponent } from '../generic-crud-component/generic-crud-component.component';
 import { Major } from 'src/app/models/major.model';
-import { MajorService } from 'src/app/components/services/major.service';
-import { HttpClient, HttpClientModule } from '@angular/common/http';
+import { MajorService } from 'src/app/services/major.service';
+import { HttpClient } from '@angular/common/http';
 import { MatInputModule } from '@angular/material/input';
 import { MatCardModule } from '@angular/material/card';
 import { ReactiveFormsModule } from '@angular/forms';
@@ -15,7 +15,7 @@ import { MatMenuModule } from '@angular/material/menu';
 import { MatIconModule } from '@angular/material/icon';
 import {map, switchMap} from "rxjs/operators";
 import {forkJoin, of} from "rxjs";
-import {ProfService} from "../../../components/services/Prof.service";
+import {ProfService} from "../../../services/Prof.service";
 
 @Component({
   selector: 'app-majors',
@@ -24,7 +24,6 @@ import {ProfService} from "../../../components/services/Prof.service";
   styleUrls: ['./majors.component.scss'],
    imports: [
     CommonModule,
-    HttpClientModule,
     MatCardModule,
     MatButtonModule,
     MatTooltipModule,

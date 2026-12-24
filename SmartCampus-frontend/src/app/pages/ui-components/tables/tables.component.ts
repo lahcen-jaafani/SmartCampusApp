@@ -7,11 +7,10 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatButtonModule } from '@angular/material/button';
 import { User } from 'src/app/models/User.model';
-import { UserService } from 'src/app/components/services/user.service';
+import { UserService } from 'src/app/services/user.service';
 import Swal from 'sweetalert2';
-import { MajorService } from 'src/app/components/services/major.service';
+import { MajorService } from 'src/app/services/major.service';
 import { Major } from 'src/app/models/major.model';
-import { HttpClientModule } from '@angular/common/http';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatOptionModule } from '@angular/material/core';
 import { MatInputModule } from '@angular/material/input';
@@ -22,7 +21,8 @@ import {MatToolbarModule} from "@angular/material/toolbar";
 import {MatDividerModule} from "@angular/material/divider";
 import * as XLSX from 'xlsx';
 import { saveAs } from 'file-saver';
-import {StudentService} from "../../../components/services/Student.service";
+import { StudentService } from '../../../services/Student.service';
+import { escapeHtml, generateAcademicYears, NIVEAUX } from '../../../shared/academic-options';
 
 
 @Component({
@@ -30,7 +30,6 @@ import {StudentService} from "../../../components/services/Student.service";
   standalone: true,
   imports: [
     CommonModule,
-    HttpClientModule,
     MatCardModule,
     MatButtonModule,
     MatMenuModule,
@@ -60,32 +59,20 @@ export class AppTablesComponent implements OnInit {
   ];
   showResults: boolean = false; // tableau caché au départ
   dataSource: any[] = [];
-  niveaux: string[] = ['1ère année', '2ème année', '3ème année'];
+  niveaux: string[] = [...NIVEAUX];
   selectedNiveau: string = '';
   selectedMajorId: number | null = null;
-  years: string[] = []
+  years: string[] = [];
   majors: Major[] = [];
   filterBtnShadow = false;
   selectedYear: string = '';
   excelBtnShadow = false;
 
-
-
-  constructor(private userService: UserService,private majorService:MajorService,private studentService:StudentService) {}
+  constructor(private userService: UserService, private majorService: MajorService, private studentService: StudentService) {}
 
   ngOnInit(): void {
-    this.loadUsers();
     this.loadMajors();
-    this.generateAnneesUniversitaires();
-
-  }
-  generateAnneesUniversitaires(): void {
-    const currentYear = new Date().getFullYear();
-    for (let i = 0; i <= 4; i++) {
-      const start = currentYear - i;
-      const end = start + 1;
-      this.years.push(`${start}-${end}`);
-    }
+    this.years = generateAcademicYears(4, 0);
   }
 
   loadUsers(): void {
@@ -102,15 +89,14 @@ export class AppTablesComponent implements OnInit {
       return;
     }
 
-    // Préparer les données à exporter
-    const worksheetData = this.dataSource.map(student => ({
-      Nom: student.firstName,
-      Prénom: student.lastName,
+    const worksheetData = this.dataSource.map((student) => ({
+      Prénom: student.firstName,
+      Nom: student.lastName,
       Email: student.email,
       CNE: student.cne,
       Filière: student.major?.name || '',
       'Année Universitaire': student.anneeUniversitaire,
-      Téléphone: student.phoneNumber
+      Téléphone: student.phoneNumber,
     }));
 
     // Créer une feuille Excel
@@ -174,31 +160,33 @@ export class AppTablesComponent implements OnInit {
     });
   }
 
-  onEdit(user: User): void {
+  onEdit(user: any): void {
+    const yearValue = user.anneeUniversitaire ?? user.annee_universitaire ?? '';
     Swal.fire({
       title: 'Modifier l’utilisateur',
       html: `
-        <input id="swal-input1" class="swal2-input" value="${user.firstName}" placeholder="Prénom">
-        <input id="swal-input2" class="swal2-input" value="${user.lastName}" placeholder="Nom">
-        <input id="swal-input3" class="swal2-input" value="${user.email}" placeholder="Email">
-        <input id="swal-input4" class="swal2-input" value="${user.phoneNumber}" placeholder="Téléphone">
-        <input id="swal-input5" class="swal2-input" value="${user.cne}" placeholder="CNE">
-        <input id="swal-input6" class="swal2-input" value="${user.annee_universitaire}" placeholder="Année Universitaire">
+        <input id="swal-input1" class="swal2-input" value="${escapeHtml(user.firstName)}" placeholder="Prénom">
+        <input id="swal-input2" class="swal2-input" value="${escapeHtml(user.lastName)}" placeholder="Nom">
+        <input id="swal-input3" class="swal2-input" value="${escapeHtml(user.email)}" placeholder="Email">
+        <input id="swal-input4" class="swal2-input" value="${escapeHtml(user.phoneNumber)}" placeholder="Téléphone">
+        <input id="swal-input5" class="swal2-input" value="${escapeHtml(user.cne)}" placeholder="CNE">
+        <input id="swal-input6" class="swal2-input" value="${escapeHtml(yearValue)}" placeholder="Année Universitaire">
       `,
       showCancelButton: true,
       confirmButtonText: 'Enregistrer',
       cancelButtonText: 'Annuler',
       preConfirm: () => {
-        const updatedUser: User = {
+        const updatedYear = (document.getElementById('swal-input6') as HTMLInputElement).value;
+        return {
           ...user,
           firstName: (document.getElementById('swal-input1') as HTMLInputElement).value,
           lastName: (document.getElementById('swal-input2') as HTMLInputElement).value,
           email: (document.getElementById('swal-input3') as HTMLInputElement).value,
           phoneNumber: (document.getElementById('swal-input4') as HTMLInputElement).value,
           cne: (document.getElementById('swal-input5') as HTMLInputElement).value,
-          annee_universitaire: (document.getElementById('swal-input6') as HTMLInputElement).value,
+          anneeUniversitaire: updatedYear,
+          annee_universitaire: updatedYear,
         };
-        return updatedUser;
       },
     }).then((result) => {
       if (result.isConfirmed && result.value) {

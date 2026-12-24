@@ -1,52 +1,50 @@
-import { environment } from '../../../../environments/environment';
 import { CommonModule } from '@angular/common';
-import { HttpClientModule } from '@angular/common/http';
-import { Component } from '@angular/core';
+import { Component, OnDestroy } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
-import { MatCardModule } from '@angular/material/card';
-import { MatOptionModule } from '@angular/material/core';
-import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
-import { MatSelectModule } from '@angular/material/select';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { Router, RouterModule } from '@angular/router';
+import { Subscription } from 'rxjs';
 import { TablerIconsModule } from 'angular-tabler-icons';
-import { MajorService } from 'src/app/components/services/major.service';
+import { environment } from '../../../../environments/environment';
+import { MajorService } from 'src/app/services/major.service';
 import { Major } from 'src/app/models/major.model';
 import { GenericCrudComponent } from 'src/app/pages/ui-components/generic-crud-component/generic-crud-component.component';
-import {AuthService} from "../../../components/services/auth.service";
-import {Subscription} from "rxjs";
+import { AuthService } from '../../../services/auth.service';
 
 @Component({
-    selector: 'app-topstrip',
-    imports: [TablerIconsModule, MatButtonModule, MatMenuModule,CommonModule,MatFormFieldModule,
-        MatSelectModule,
-        MatOptionModule, CommonModule,
-        HttpClientModule,
-        MatCardModule,
-        MatIconModule,
-        MatButtonModule,
-        MatTooltipModule,
-        RouterModule,
-        MatMenuModule],
-    templateUrl: './topstrip.component.html',
+  selector: 'app-topstrip',
+  standalone: true,
+  imports: [
+    CommonModule,
+    TablerIconsModule,
+    MatButtonModule,
+    MatMenuModule,
+    MatIconModule,
+    MatTooltipModule,
+    RouterModule,
+  ],
+  templateUrl: './topstrip.component.html',
 })
-export class AppTopstripComponent extends GenericCrudComponent<Major> {
-  backendUrl = environment.apiUrl + '';
-  // définis ici l'url backend
-  navigateToMajor(item: any): void {
-    this.router.navigate(['/ui-components/majors', item.id]);
-  }
-  userFullName: string = '';
-  isAuthenticated: boolean = false;
-  private userSubscription: Subscription;
-  constructor(protected override service: MajorService,private router: Router,private authService:AuthService) {
+export class AppTopstripComponent extends GenericCrudComponent<Major> implements OnDestroy {
+  backendUrl = environment.apiUrl;
+  userFullName = '';
+  isAuthenticated = false;
+  private userSubscription?: Subscription;
+
+  constructor(
+    protected override service: MajorService,
+    private router: Router,
+    private authService: AuthService
+  ) {
     super(service);
   }
+
   override ngOnInit(): void {
-    this.userSubscription = this.authService.getCurrentUser$().subscribe(user => {
-      if (user && user.firstName && user.lastName) {
+    super.ngOnInit();
+    this.userSubscription = this.authService.getCurrentUser$().subscribe((user) => {
+      if (user?.firstName && user?.lastName) {
         this.userFullName = `${user.firstName} ${user.lastName}`;
         this.isAuthenticated = true;
       } else {
@@ -57,26 +55,15 @@ export class AppTopstripComponent extends GenericCrudComponent<Major> {
   }
 
   ngOnDestroy(): void {
-    this.userSubscription.unsubscribe();
+    this.userSubscription?.unsubscribe();
+  }
+
+  navigateToMajor(): void {
+    this.router.navigate(['/ui-components/majors']);
   }
 
   logout(): void {
     this.authService.clearUser();
     this.router.navigate(['/ui-components/login']);
   }
-
-  loadUser(): void {
-    const user = this.authService.getCurrentUser();
-    if (user && user.firstName && user.lastName) {
-      this.userFullName = `${user.firstName} ${user.lastName}`;
-      this.isAuthenticated = true;
-    } else {
-      this.userFullName = '';
-      this.isAuthenticated = false;
-    }
-  }
-
-
-
-
 }

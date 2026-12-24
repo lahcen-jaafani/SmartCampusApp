@@ -24,7 +24,7 @@
       <!-- Major -->
       <mat-form-field appearance="outline" class="w-full">
         <mat-label>Filière</mat-label>
-        <mat-icon matPrefix class="text-[#015F78] mr-2">School</mat-icon>
+        <mat-icon matPrefix class="text-[#015F78] mr-2">school</mat-icon>
         <mat-select [(ngModel)]="selectedMajorId" (selectionChange)="onMajorChange()">
           <mat-option *ngFor="let major of majors" [value]="major.id">{{ major.name }}</mat-option>
         </mat-select>
@@ -133,7 +133,7 @@
           <th mat-header-cell *matHeaderCellDef class="font-semibold text-[#015F78] bg-[#015F78]/10 px-4 py-3 text-center">CC1</th>
           <td mat-cell *matCellDef="let student" class="px-4 py-3 border-b border-[#015F78]/10 text-center">
             <span class="inline-block px-3 py-1 rounded-full bg-[#015F78]/10 text-[#015F78] font-medium">
-              {{ getNoteForStudent(student)?.cc1 || '---' }}
+              {{ getNoteForStudent(student)?.cc1 ?? '---' }}
             </span>
           </td>
         </ng-container>
@@ -143,7 +143,7 @@
           <th mat-header-cell *matHeaderCellDef class="font-semibold text-[#015F78] bg-[#015F78]/10 px-4 py-3 text-center">CC2</th>
           <td mat-cell *matCellDef="let student" class="px-4 py-3 border-b border-[#015F78]/10 text-center">
             <span class="inline-block px-3 py-1 rounded-full bg-[#015F78]/10 text-[#015F78] font-medium">
-              {{ getNoteForStudent(student)?.cc2 || '---' }}
+              {{ getNoteForStudent(student)?.cc2 ?? '---' }}
             </span>
           </td>
         </ng-container>

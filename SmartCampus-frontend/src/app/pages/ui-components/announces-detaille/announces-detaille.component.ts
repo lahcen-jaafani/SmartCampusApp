@@ -4,7 +4,6 @@ import { environment } from '../../../../environments/environment';
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { CommonModule } from '@angular/common';
-import { HttpClientModule } from '@angular/common/http';
 import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
@@ -13,9 +12,9 @@ import { RouterModule } from '@angular/router';
 import { MatDividerModule } from '@angular/material/divider';
 
 import { GenericCrudComponent } from '../generic-crud-component/generic-crud-component.component';
-import { AnounceService } from 'src/app/components/services/anounce.service';
+import { AnounceService } from 'src/app/services/anounce.service';
 import { Anounce } from 'src/app/models/Anounce.model';
-import { AuthService } from "../../../components/services/auth.service";
+import { AuthService } from "../../../services/auth.service";
 
 @Component({
   selector: 'app-anonce-crud',
@@ -24,7 +23,6 @@ import { AuthService } from "../../../components/services/auth.service";
   styleUrls: ['./announces-detaille.component.scss'],
   imports: [
     CommonModule,
-    HttpClientModule,
     MatCardModule,
     MatIconModule,
     MatButtonModule,

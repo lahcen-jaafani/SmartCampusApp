@@ -1,7 +1,7 @@
 import { environment } from '../../../../environments/environment';
 import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule, FormsModule } from '@angular/forms';
-import { HttpClient, HttpClientModule } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 
@@ -12,7 +12,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatIconModule } from '@angular/material/icon';
 import { MatSelectModule } from '@angular/material/select';
 
-import { UserService } from 'src/app/components/services/user.service';
+import { UserService } from 'src/app/services/user.service';
 import { Departement } from 'src/app/models/departement.model';
 import { MatOptionModule } from '@angular/material/core';
 
@@ -23,7 +23,6 @@ import { MatOptionModule } from '@angular/material/core';
   styleUrls: ['./departments-managment.component.scss'],
   imports: [
      CommonModule,
-     HttpClientModule,
      ReactiveFormsModule,
      FormsModule,
      MatCardModule,

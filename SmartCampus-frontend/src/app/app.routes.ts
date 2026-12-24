@@ -1,34 +1,17 @@
 import { Routes } from '@angular/router';
 import { BlankComponent } from './layouts/blank/blank.component';
 import { FullComponent } from './layouts/full/full.component';
-import { StudentListComponent } from './components/student-list/student-list.component';
 import { DashboardComponent } from './pages/ui-components/dashboard/dashboard.component';
-
+import { LoginComponent } from './pages/authentication/login/login.component';
 
 export const routes: Routes = [
   {
-    path: "users",
-    component: StudentListComponent
-},
-  {
-   
     path: '',
     component: FullComponent,
     children: [
-      {
-        path: '',
-        redirectTo: '/tableauBord',
-        pathMatch: 'full',
-      },
-      {
-        path: 'tableauBord',
-        component: DashboardComponent,
-      },
-      {
-        path: 'dashboard',
-        loadChildren: () =>
-          import('./pages/pages.routes').then((m) => m.PagesRoutes),
-      },
+      { path: '', redirectTo: '/tableauBord', pathMatch: 'full' },
+      { path: 'tableauBord', component: DashboardComponent },
+      { path: 'dashboard', redirectTo: '/tableauBord', pathMatch: 'full' },
       {
         path: 'ui-components',
         loadChildren: () =>
@@ -36,28 +19,16 @@ export const routes: Routes = [
             (m) => m.UiComponentsRoutes
           ),
       },
-      {
-        path: 'extra',
-        loadChildren: () =>
-          import('./pages/extra/extra.routes').then((m) => m.ExtraRoutes),
-      },
     ],
   },
   {
-    path: '',
+    path: 'authentication',
     component: BlankComponent,
     children: [
-      {
-        path: 'authentication',
-        loadChildren: () =>
-          import('./pages/authentication/authentication.routes').then(
-            (m) => m.AuthenticationRoutes
-          ),
-      },
+      { path: 'login', component: LoginComponent },
+      { path: '', redirectTo: 'login', pathMatch: 'full' },
     ],
   },
-  {
-    path: '**',
-    redirectTo: 'authentication/error',
-  },
+  { path: 'login', redirectTo: '/ui-components/login', pathMatch: 'full' },
+  { path: '**', redirectTo: '/tableauBord' },
 ];

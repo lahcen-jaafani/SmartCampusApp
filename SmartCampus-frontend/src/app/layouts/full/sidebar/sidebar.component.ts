@@ -1,42 +1,39 @@
-import {
-  Component,
-  EventEmitter,
-  Input,
-  OnInit,
-  Output,
-  ViewChild,
-} from '@angular/core';
-import { BrandingComponent } from './branding.component';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
+import { Subscription } from 'rxjs';
 import { TablerIconsModule } from 'angular-tabler-icons';
+import { MatIconModule } from '@angular/material/icon';
 import { MaterialModule } from 'src/app/material.module';
-import {MatIconModule} from "@angular/material/icon";
-import {NavItem} from "./nav-item/nav-item";
-import {RouterLink} from "@angular/router";
-import {NavService} from "../../../services/nav.service";
-import {AuthService} from "../../../components/services/auth.service";
+import { NavItem } from './nav-item/nav-item';
+import { NavService } from '../../../services/nav.service';
+import { AuthService } from '../../../services/auth.service';
 
 @Component({
   selector: 'app-sidebar',
-  imports: [TablerIconsModule, MaterialModule, MatIconModule, BrandingComponent],
+  standalone: true,
+  imports: [TablerIconsModule, MaterialModule, MatIconModule],
   templateUrl: './sidebar.component.html',
 })
-export class SidebarComponent implements OnInit {
-
-
+export class SidebarComponent implements OnInit, OnDestroy {
   navItems: NavItem[] = [];
   isLoggedIn = false;
-  constructor(private navService: NavService,private authService:AuthService) {}
+  private userSub?: Subscription;
+
   @Input() showToggle = true;
   @Output() toggleMobileNav = new EventEmitter<void>();
   @Output() toggleCollapsed = new EventEmitter<void>();
 
+  constructor(private navService: NavService, private authService: AuthService) {}
+
   ngOnInit(): void {
     this.navItems = this.navService.getFilteredNavItems();
     this.isLoggedIn = this.authService.isAuthenticated();
-
-    // Optionnel: écouter les changements d'état de connexion
-    this.authService.getCurrentUser$().subscribe(user => {
+    this.userSub = this.authService.getCurrentUser$().subscribe((user) => {
       this.isLoggedIn = !!user;
-  });
-}
+      this.navItems = this.navService.getFilteredNavItems();
+    });
+  }
+
+  ngOnDestroy(): void {
+    this.userSub?.unsubscribe();
+  }
 }

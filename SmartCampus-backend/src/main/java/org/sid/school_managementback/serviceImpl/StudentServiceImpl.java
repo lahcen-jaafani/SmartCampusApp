@@ -1,6 +1,10 @@
 package org.sid.school_managementback.serviceImpl;
 
-import org.apache.poi.ss.usermodel.*;
+import org.apache.poi.ss.usermodel.DataFormatter;
+import org.apache.poi.ss.usermodel.Row;
+import org.apache.poi.ss.usermodel.Sheet;
+import org.apache.poi.ss.usermodel.Workbook;
+import org.apache.poi.ss.usermodel.WorkbookFactory;
 import org.modelmapper.ModelMapper;
 import org.sid.school_managementback.DTO.NoteDto;
 import org.sid.school_managementback.DTO.StudentDto;
@@ -13,40 +17,56 @@ import org.sid.school_managementback.entity.SessionType;
 import org.sid.school_managementback.entity.Student;
 import org.sid.school_managementback.mapper.StudentMapper;
 import org.sid.school_managementback.service.EmailService;
-import org.sid.school_managementback.service.NoteService;
 import org.sid.school_managementback.service.StudentService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.security.SecureRandom;
+import java.util.ArrayList;
 import java.util.List;
-import java.util.stream.Collectors;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.stream.Collectors;
 
 @Service
 public class StudentServiceImpl extends GenericServiceImpl<Student, StudentDto, Long> implements StudentService {
+
+    private static final Logger log = LoggerFactory.getLogger(StudentServiceImpl.class);
+    private static final SecureRandom RANDOM = new SecureRandom();
+
     private final StudentRepository studentRepository;
     private final MajorRepository majorRepository;
     private final StudentMapper studentMapper;
     private final BCryptPasswordEncoder passwordEncoder;
-    private final NoteService noteService;
     private final EmailService emailService;
     private final ModelMapper modelMapper;
+    private final String frontendUrl;
+
+    // ponytail: single-process import progress counter; move to per-job map if concurrent imports are needed
     private final AtomicInteger importProgress = new AtomicInteger(0);
     private volatile int totalRows = 0;
 
-    public StudentServiceImpl(StudentRepository studentRepository, MajorRepository majorRepository,
-                              StudentMapper studentMapper, BCryptPasswordEncoder passwordEncoder,
-                              NoteService noteService, EmailService emailService, ModelMapper modelMapper) {
+    public StudentServiceImpl(
+            StudentRepository studentRepository,
+            MajorRepository majorRepository,
+            StudentMapper studentMapper,
+            BCryptPasswordEncoder passwordEncoder,
+            EmailService emailService,
+            ModelMapper modelMapper,
+            @Value("${app.frontend.url:http://localhost:4200}") String frontendUrl
+    ) {
         super(studentRepository, studentMapper);
         this.studentRepository = studentRepository;
         this.majorRepository = majorRepository;
         this.studentMapper = studentMapper;
         this.passwordEncoder = passwordEncoder;
-        this.noteService = noteService;
         this.emailService = emailService;
         this.modelMapper = modelMapper;
+        this.frontendUrl = frontendUrl;
     }
 
     @Override
@@ -58,43 +78,30 @@ public class StudentServiceImpl extends GenericServiceImpl<Student, StudentDto, 
     }
 
     @Override
-    protected void setEntityId(Student entity, Long aLong) {
+    protected void setEntityId(Student entity, Long id) {
+        entity.setId(id);
     }
 
     @Override
     public List<StudentWithNotesDTO> getStudentsWithNotesByCriteria(
             Long majorId, String semester, String anneeUniversitaire,
             Long moduleId, SessionType sessionType) {
-
         List<Student> students = studentRepository.findStudentsWithNotesByCriteria(
                 majorId, semester, anneeUniversitaire, moduleId, sessionType);
-
-        return students.stream()
-                .map(student -> {
-                    StudentWithNotesDTO dto = modelMapper.map(student, StudentWithNotesDTO.class);
-                    dto.setMajorId(student.getMajor().getId());
-                    dto.setMajorName(student.getMajor().getNAME());
-
-                    List<NoteDto> filteredNotes = student.getNotes().stream()
-                            .filter(note -> moduleId == null || note.getModule().getId().equals(moduleId))
-                            .filter(note -> sessionType == null || note.getSessionType().equals(sessionType))
-                            .map(note -> modelMapper.map(note, NoteDto.class))
-                            .collect(Collectors.toList());
-
-                    dto.setNotes(filteredNotes);
-                    return dto;
-                })
-                .collect(Collectors.toList());
+        return mapStudentsWithFilteredNotes(students, moduleId, sessionType);
     }
 
     @Override
     public List<StudentWithNotesDTO> getStudentsWithNotesByCriteria2(
             Long majorId, String semester, String anneeUniversitaire,
             Long moduleId, SessionType sessionType, Long etudiantId) {
-
         List<Student> students = studentRepository.findStudentsWithNotesByCriteria2(
                 majorId, semester, anneeUniversitaire, moduleId, sessionType, etudiantId);
+        return mapStudentsWithFilteredNotes(students, moduleId, sessionType);
+    }
 
+    private List<StudentWithNotesDTO> mapStudentsWithFilteredNotes(
+            List<Student> students, Long moduleId, SessionType sessionType) {
         return students.stream()
                 .map(student -> {
                     StudentWithNotesDTO dto = modelMapper.map(student, StudentWithNotesDTO.class);
@@ -102,18 +109,11 @@ public class StudentServiceImpl extends GenericServiceImpl<Student, StudentDto, 
                         dto.setMajorId(student.getMajor().getId());
                         dto.setMajorName(student.getMajor().getNAME());
                     }
-
-                    List<NoteDto> filteredNotes = student.getNotes().stream()
-                            .filter(note -> {
-                                boolean matchesModule = moduleId == null ||
-                                        (note.getModule() != null && note.getModule().getId().equals(moduleId));
-                                boolean matchesSession = sessionType == null ||
-                                        note.getSessionType() == sessionType;
-                                return matchesModule && matchesSession;
-                            })
+                    List<NoteDto> filteredNotes = student.getNotes() == null ? List.of() : student.getNotes().stream()
+                            .filter(note -> moduleId == null || (note.getModule() != null && moduleId.equals(note.getModule().getId())))
+                            .filter(note -> sessionType == null || sessionType == note.getSessionType())
                             .map(note -> modelMapper.map(note, NoteDto.class))
                             .collect(Collectors.toList());
-
                     dto.setNotes(filteredNotes);
                     return dto;
                 })
@@ -143,8 +143,8 @@ public class StudentServiceImpl extends GenericServiceImpl<Student, StudentDto, 
 
     @Override
     public List<StudentDto> getStudentsByMajorAndSemester(Long majorId, String semester) {
-        List<Student> students = studentRepository.findByMajorAndModuleSemester(majorId, semester);
-        return students.stream()
+        return studentRepository.findByMajorAndModuleSemester(majorId, semester)
+                .stream()
                 .map(studentMapper::toDto)
                 .collect(Collectors.toList());
     }
@@ -152,95 +152,92 @@ public class StudentServiceImpl extends GenericServiceImpl<Student, StudentDto, 
     @Override
     @Transactional
     public List<StudentDto> importStudentsFromExcel(MultipartFile file) throws Exception {
-        List<StudentDto> importedStudents = new java.util.ArrayList<>();
+        List<StudentDto> importedStudents = new ArrayList<>();
+        DataFormatter formatter = new DataFormatter();
         resetProgress();
 
         try (Workbook workbook = WorkbookFactory.create(file.getInputStream())) {
             Sheet sheet = workbook.getSheetAt(0);
-            int totalRows = sheet.getLastRowNum();
-            this.totalRows = totalRows;
+            int lastRow = sheet.getLastRowNum();
+            this.totalRows = lastRow;
 
-            for (int i = 1; i <= sheet.getLastRowNum(); i++) {
+            for (int i = 1; i <= lastRow; i++) {
                 Row row = sheet.getRow(i);
                 if (row == null) continue;
 
-                Cell firstNameCell = row.getCell(0);
-                Cell lastNameCell = row.getCell(1);
-                Cell emailCell = row.getCell(2);
-                Cell phoneCell = row.getCell(3);
-                Cell cneCell = row.getCell(4);
-                Cell niveauCell = row.getCell(5);
-                Cell anneeCell = row.getCell(6);
-                Cell semesterCell = row.getCell(7);
-                Cell roleCell = row.getCell(8);
-                Cell majorNameCell = row.getCell(9);
-                Cell photoCell = row.getCell(10);
-
-                if (firstNameCell == null || lastNameCell == null || emailCell == null) continue;
-
-                String firstName = firstNameCell.getStringCellValue().trim();
-                String lastName = lastNameCell.getStringCellValue().trim();
-                String email = emailCell.getStringCellValue().trim();
-                String phone = phoneCell != null ? phoneCell.getStringCellValue().trim() : "";
-                String cne = cneCell != null ? cneCell.getStringCellValue().trim() : "";
-                String niveau = niveauCell != null ? niveauCell.getStringCellValue().trim() : "1ère année";
-                String annee = anneeCell != null ? anneeCell.getStringCellValue().trim() : "";
-                String semester = semesterCell != null ? semesterCell.getStringCellValue().trim() : "Semestre 1";
-                String majorName = majorNameCell != null ? majorNameCell.getStringCellValue().trim() : "";
-                String roleStr = roleCell != null ? roleCell.getStringCellValue().trim() : "STUDENT";
-                String photoUrl = photoCell != null ? photoCell.getStringCellValue().trim() : "";
-
-                String randomPassword = "Pass" + (int)(Math.random() * 9000 + 1000) + "2025";
-
-                if (email.isEmpty() || studentRepository.existsByEmail(email)) continue;
+                String firstName = cellText(formatter, row, 0, "");
+                String lastName = cellText(formatter, row, 1, "");
+                String email = cellText(formatter, row, 2, "");
+                if (firstName.isEmpty() || lastName.isEmpty() || email.isEmpty() || studentRepository.existsByEmail(email)) {
+                    continue;
+                }
 
                 try {
-                    Student student = new Student();
-                    student.setFirstName(firstName);
-                    student.setLastName(lastName);
-                    student.setEmail(email);
-                    student.setPhoneNumber(phone);
-                    student.setCne(cne);
-                    student.setNiveauScolaire(niveau);
-                    student.setAnneeUniversitaire(annee);
-                    student.setSemester(semester);
-                    student.setPassword(passwordEncoder.encode(randomPassword));
-
-                    RoleName role = roleStr.equalsIgnoreCase("ADMINISTRATOR") ? RoleName.ADMINISTRATOR : RoleName.STUDENT;
-                    student.setRole(role);
-
-                    if (photoUrl != null && !photoUrl.isEmpty()) {
-                        student.setPhotoUrl(photoUrl);
-                    }
-
-                    if (majorName != null && !majorName.isEmpty()) {
-                        org.sid.school_managementback.entity.Major major = majorRepository.findByName(majorName);
-                        if (major != null) {
-                            student.setMajor(major);
-                        }
-                    }
-
+                    String rawPassword = "Pass" + (RANDOM.nextInt(9000) + 1000) + "2025";
+                    Student student = buildStudentFromRow(formatter, row, firstName, lastName, email, rawPassword);
                     Student saved = studentRepository.save(student);
                     importedStudents.add(studentMapper.toDto(saved));
-
-                    try {
-                        emailService.sendEmail(email, "Votre compte SmartCampus",
-                            "Bonjour " + firstName + " " + lastName + ",\n\nVotre compte a été créé avec succès.\n\nIdentifiant (email) : " + email + "\nMot de passe : " + randomPassword + "\n\nConnectez-vous sur : http://localhost:4200/login");
-                    } catch (Exception e) {
-                        System.err.println("Failed to send email to " + email + ": " + e.getMessage());
-                    }
-
-                    // Update progress
-                    int progress = (int) (((double) i / sheet.getLastRowNum()) * 100);
-                    importProgress.set(progress);
-
+                    sendWelcomeEmail(email, firstName, lastName, rawPassword);
+                    importProgress.set((int) (((double) i / lastRow) * 100));
                 } catch (Exception e) {
-                    System.err.println("Failed to import row " + i + ": " + e.getMessage());
+                    log.warn("Failed to import row {}: {}", i, e.getMessage());
                 }
             }
         }
-
         return importedStudents;
+    }
+
+    private Student buildStudentFromRow(
+            DataFormatter formatter, Row row, String firstName, String lastName, String email, String rawPassword) {
+        Student student = new Student();
+        student.setFirstName(firstName);
+        student.setLastName(lastName);
+        student.setEmail(email);
+        student.setPhoneNumber(cellText(formatter, row, 3, ""));
+        student.setCne(cellText(formatter, row, 4, ""));
+        student.setNiveauScolaire(cellText(formatter, row, 5, "1ère année"));
+        student.setAnneeUniversitaire(cellText(formatter, row, 6, ""));
+        student.setSemester(cellText(formatter, row, 7, "Semestre 1"));
+        student.setPassword(passwordEncoder.encode(rawPassword));
+
+        String roleStr = cellText(formatter, row, 8, "STUDENT");
+        student.setRole(roleStr.equalsIgnoreCase("ADMINISTRATOR") ? RoleName.ADMINISTRATOR : RoleName.STUDENT);
+
+        String majorName = cellText(formatter, row, 9, "");
+        if (!majorName.isEmpty()) {
+            Major major = majorRepository.findByName(majorName);
+            if (major != null) {
+                student.setMajor(major);
+            }
+        }
+
+        String photoUrl = cellText(formatter, row, 10, "");
+        if (!photoUrl.isEmpty()) {
+            student.setPhotoUrl(photoUrl);
+        }
+        return student;
+    }
+
+    private String cellText(DataFormatter formatter, Row row, int index, String fallback) {
+        if (row.getCell(index) == null) return fallback;
+        String value = formatter.formatCellValue(row.getCell(index)).trim();
+        return value.isEmpty() ? fallback : value;
+    }
+
+    private void sendWelcomeEmail(String email, String firstName, String lastName, String rawPassword) {
+        try {
+            emailService.sendEmail(
+                    email,
+                    "Votre compte SmartCampus",
+                    "Bonjour " + firstName + " " + lastName + ",\n\n"
+                            + "Votre compte a été créé avec succès.\n\n"
+                            + "Identifiant (email) : " + email + "\n"
+                            + "Mot de passe : " + rawPassword + "\n\n"
+                            + "Connectez-vous sur : " + frontendUrl + "/ui-components/login"
+            );
+        } catch (Exception e) {
+            log.warn("Failed to send welcome email to {}: {}", email, e.getMessage());
+        }
     }
 
     public int getImportProgress() {

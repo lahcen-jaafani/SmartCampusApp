@@ -1,6 +1,3 @@
-// src/app/models/user.model.ts
-import {Student} from "./Student.model";
-
 export interface Note {
   id: number;
   etudiantId: number;
@@ -19,5 +16,3 @@ export interface Note {
     cne: string;
   };
 }
-
-

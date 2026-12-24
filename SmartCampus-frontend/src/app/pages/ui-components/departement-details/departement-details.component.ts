@@ -1,6 +1,6 @@
 import { environment } from '../../../../environments/environment';
 import { Component } from '@angular/core';
-import { MajorService } from 'src/app/components/services/major.service';
+import { MajorService } from 'src/app/services/major.service';
 import { Major } from 'src/app/models/major.model';
 import { ActivatedRoute, RouterModule } from '@angular/router';
 import { MatCardModule } from '@angular/material/card';
@@ -12,12 +12,11 @@ import { MatIconModule } from '@angular/material/icon';
 import { CommonModule } from '@angular/common';
 import { MatPaginatorModule } from '@angular/material/paginator';
 import { MatExpansionModule } from '@angular/material/expansion';
-import { HttpClient, HttpClientModule } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 @Component({
   selector: 'app-departement-details',
    imports: [
       CommonModule,
-      HttpClientModule,
       MatCardModule,
       MatIconModule,
       MatButtonModule,

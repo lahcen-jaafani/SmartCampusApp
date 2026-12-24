@@ -2,7 +2,7 @@ import { Injectable, signal } from '@angular/core';
 import { Event, NavigationEnd, Router } from '@angular/router';
 import {NavItem} from "../layouts/full/sidebar/nav-item/nav-item";
 import {navItems} from "../layouts/full/sidebar/sidebar-data";
-import {AuthService} from "../components/services/auth.service";
+import {AuthService} from "../services/auth.service";
 
 @Injectable({ providedIn: 'root' })
 export class NavService {

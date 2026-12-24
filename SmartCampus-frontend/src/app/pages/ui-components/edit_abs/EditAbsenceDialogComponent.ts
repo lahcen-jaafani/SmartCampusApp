@@ -38,9 +38,8 @@ import { MatSelectModule } from '@angular/material/select';
         <mat-form-field appearance="outline" class="w-full">
           <mat-label>Justification</mat-label>
           <mat-select [(ngModel)]="data.justification">
-            <mat-option value="">Non justifiée</mat-option>
-            <mat-option value="justifié">Justifiée</mat-option>
             <mat-option value="non justifié">Non justifiée</mat-option>
+            <mat-option value="justifié">Justifiée</mat-option>
             <mat-option value="certificat médical">Certificat médical</mat-option>
           </mat-select>
         </mat-form-field>

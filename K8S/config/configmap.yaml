@@ -3,6 +3,6 @@ kind: ConfigMap
 metadata:
   name: app-config
 data:
-  backend-url: "http://backend:8090"
+  backend-url: "http://smartcampus"
   mysql-host: "mysql"
-  mysql-db: "products-management"
+  mysql-db: "smartcampus_db"

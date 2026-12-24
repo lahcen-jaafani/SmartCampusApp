@@ -1,14 +1,14 @@
-// src/app/models/user.model.ts
 export interface User {
+  id: number;
   majorId: number;
-  majorName:string;
-    id: number;
-    firstName: string;
-    lastName: string;
-    email: string;
-    phoneNumber: string;
-    role: string;
-    annee_universitaire:string;
-    cne:string;
-  niveau:String;
-  }
+  majorName: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+  phoneNumber: string;
+  role: string;
+  annee_universitaire: string;
+  anneeUniversitaire?: string;
+  cne: string;
+  niveau: string;
+}

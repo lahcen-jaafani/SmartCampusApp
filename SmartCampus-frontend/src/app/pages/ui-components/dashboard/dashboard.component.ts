@@ -1,7 +1,7 @@
 import { environment } from '../../../../environments/environment';
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { HttpClient, HttpClientModule } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { RouterModule } from '@angular/router';
 import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
@@ -31,7 +31,6 @@ export type ApexTitleSubtitle = any;
   standalone: true,
   imports: [
     CommonModule,
-    HttpClientModule,
     RouterModule,
     MatCardModule,
     MatIconModule,
@@ -118,8 +117,8 @@ export class DashboardComponent implements OnInit {
         enabled: true,
         formatter: (val: any, opts: any) => {
           const label = opts.w.globals.labels[opts.seriesIndex];
-          const total = opts.w.globals.seriesTotals[0];
-          const pct = ((val / total) * 100).toFixed(1);
+          const total = opts.w.globals.seriesTotals[0] || 0;
+          const pct = total > 0 ? ((val / total) * 100).toFixed(1) : '0.0';
           return `${label}: ${val} (${pct}%)`;
         }
       },

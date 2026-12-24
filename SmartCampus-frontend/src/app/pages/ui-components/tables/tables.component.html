@@ -3,10 +3,10 @@
   <div class="p-6 mb-10 rounded-xl bg-indigo-50 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
     <div>
       <h2 class="text-3xl font-bold text-indigo-700 flex items-center gap-2">
-        <mat-icon class="text-indigo-600">adjustments-search</mat-icon>
+        <mat-icon class="text-indigo-600">manage_search</mat-icon>
         Filtrer les Étudiants
       </h2>
-      <p class="text-gray-600 mt-1 text-sm md:text-base">Restez informé(e) des dernières nouvelles et activités de l’école.</p>
+      <p class="text-gray-600 mt-1 text-sm md:text-base">Recherchez, modifiez et exportez la liste des étudiants par année, niveau et filière.</p>
     </div>
   </div>
 
@@ -39,7 +39,7 @@
 
     </div>
     <div style="display: flex; justify-content: flex-end; gap: 16px; margin-top: 24px;">
-      <button mat-raised-button color="primary"
+      <button mat-raised-button type="button" color="primary"
               (click)="filterStudents()"
               style="
             display: flex;
@@ -114,12 +114,12 @@
         </ng-container>
 
         <ng-container matColumnDef="firstName">
-          <th mat-header-cell *matHeaderCellDef style="color: #3f51b5;">Nom</th>
+          <th mat-header-cell *matHeaderCellDef style="color: #3f51b5;">Prénom</th>
           <td mat-cell *matCellDef="let user">{{ user.firstName }}</td>
         </ng-container>
 
         <ng-container matColumnDef="lastName">
-          <th mat-header-cell *matHeaderCellDef style="color: #3f51b5;">Prénom</th>
+          <th mat-header-cell *matHeaderCellDef style="color: #3f51b5;">Nom</th>
           <td mat-cell *matCellDef="let user">{{ user.lastName }}</td>
         </ng-container>
 

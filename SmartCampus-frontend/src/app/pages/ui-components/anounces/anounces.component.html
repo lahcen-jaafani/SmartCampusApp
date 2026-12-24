@@ -87,21 +87,17 @@
 
           <!-- Image -->
           <div class="md:w-full md:h-64 overflow-hidden relative" *ngIf="item.imageUrl"
-            [class]="item.type === 'ACTUALITE' ? 'bg-gradient-to-br from-gray-50 to-gray-100' : 'bg-gradient-to-br from-pink-50 to-pink-100'">
-            <div class="absolute top-4 left-4 z-10 flex items-center gap-1.5 px-3 py-1 rounded-full"
-              [class]="item.type === 'ACTUALITE' ? 'bg-indigo-600' : 'bg-pink-600'"
-              class="text-white text-[10px] font-bold shadow-md">
+            [ngClass]="item.type === 'ACTUALITE' ? 'bg-gradient-to-br from-gray-50 to-gray-100' : 'bg-gradient-to-br from-pink-50 to-pink-100'">
+            <div class="absolute top-4 left-4 z-10 flex items-center gap-1.5 px-3 py-1 rounded-full text-white text-[10px] font-bold shadow-md"
+              [ngClass]="item.type === 'ACTUALITE' ? 'bg-indigo-600' : 'bg-pink-600'">
               <span class="material-icons text-xs">{{ item.type === 'ACTUALITE' ? 'feed' : 'event' }}</span>
               {{ item.type === 'ACTUALITE' ? 'ACTUALITÉ' : 'ÉVÉNEMENT' }}
             </div>
-<<<<<<< HEAD
-=======
             <!-- PINNED BADGE -->
             <div *ngIf="item.pinned" class="absolute top-4 right-4 z-10 flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-500 text-white text-xs font-bold shadow-md animate-pulse">
               <span class="material-icons text-xs">push_pin</span>
               Épinglé
             </div>
->>>>>>> 43a746ce87549b5f599365482167ce75df30e4bb
             <img [src]="backendUrl + item.imageUrl" alt="image"
               class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
           </div>
@@ -125,19 +121,16 @@
                     <span class="material-icons">more_vert</span>
                   </button>
                   <mat-menu #menu="matMenu">
-                    <button mat-menu-item class="flex items-center gap-2 px-3 py-2 text-sm font-medium hover:bg-gray-50">
+                    <button mat-menu-item (click)="editItem(item.id)" class="flex items-center gap-2 px-3 py-2 text-sm font-medium hover:bg-gray-50">
                       <span class="material-icons text-sm">edit</span>
                       Modifier
                     </button>
-<<<<<<< HEAD
-=======
                     <button mat-menu-item class="flex items-center gap-2 px-3 py-2 text-sm font-medium hover:bg-gray-50"
                       (click)="togglePin(item)">
                       <span class="material-icons text-sm">{{ item.pinned ? 'push_pin' : 'push_pin_outlined' }}</span>
                       {{ item.pinned ? 'Désépingler' : 'Épingler' }}
                     </button>
->>>>>>> 43a746ce87549b5f599365482167ce75df30e4bb
-                    <button mat-menu-item class="flex items-center gap-2 px-3 py-2 text-sm font-medium text-red-600 hover:bg-red-50">
+                    <button mat-menu-item (click)="deleteItem(item.id)" class="flex items-center gap-2 px-3 py-2 text-sm font-medium text-red-600 hover:bg-red-50">
                       <span class="material-icons text-sm">delete</span>
                       Supprimer
                     </button>

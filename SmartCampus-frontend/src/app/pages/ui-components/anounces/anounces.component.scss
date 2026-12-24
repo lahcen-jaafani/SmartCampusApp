@@ -1,14 +1,9 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
-
 :root {
   --primary: #5b21b6;
   --secondary: #9333ea;
   --accent: #ec4899;
 }
 
-// Header styles
 .header-banner {
   background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
   border-radius: 0 0 1.5rem 1.5rem;
@@ -19,7 +14,6 @@
   box-shadow: 0 0 15px rgba(255, 255, 255, 0.3);
 }
 
-// Section title styles
 .section-title {
   position: relative;
   display: inline-block;
@@ -36,7 +30,6 @@
   }
 }
 
-// Badge styles
 .badge {
   display: inline-flex;
   align-items: center;
@@ -46,21 +39,17 @@
   font-weight: 500;
 }
 
-// Card styles
 .card {
-  @apply rounded-2xl bg-white shadow-md overflow-hidden border border-gray-100 transition-all duration-300;
+  border-radius: 1rem;
+  background: #ffffff;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+  border: 1px solid #f3f4f6;
+  transition: all 0.3s ease;
 
   &:hover {
     transform: translateY(-5px);
     box-shadow: 0 15px 30px -10px rgba(0, 0, 0, 0.1);
-  }
-
-  .card-image {
-    @apply w-full h-48 md:h-full object-cover transition-transform duration-500;
-
-    &:hover {
-      transform: scale(1.05);
-    }
   }
 }
 
@@ -72,31 +61,6 @@
   border-left: 4px solid var(--accent);
 }
 
-// Empty state styles
-.empty-state {
-  @apply text-center py-10 bg-white rounded-2xl shadow-sm border border-gray-100 flex flex-col items-center justify-center;
-  min-height: 200px;
-}
-
-// Admin actions panel
-.admin-actions-panel {
-  @apply bg-white p-6 rounded-2xl shadow-md border border-gray-100;
-  max-width: 500px;
-  width: 100%;
-}
-
-.admin-button {
-  @apply px-5 py-3 text-white rounded-lg font-medium transition-colors flex items-center justify-center;
-  flex: 1;
-}
-
-// Floating action button
-.fab-button {
-  @apply p-4 bg-indigo-600 text-white rounded-full shadow-lg hover:bg-indigo-700 transition-colors;
-  box-shadow: 0 4px 20px rgba(91, 33, 182, 0.4);
-}
-
-// Text truncation
 .line-clamp-2 {
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -111,32 +75,20 @@
   overflow: hidden;
 }
 
-// Empty state sections
-.empty-state-news,
-.empty-state-events {
-  @apply bg-white rounded-2xl shadow-sm border border-gray-100 flex flex-col items-center justify-center text-center py-16;
+.stat-card {
+  background: #ffffff;
+  border-radius: 1.5rem;
+  padding: 2rem;
+  border: 1px solid #f3f4f6;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+  transition: all 0.3s ease;
 
-  h3 {
-    @apply font-bold text-gray-800 mb-2;
+  &:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
   }
 }
 
-// Stats card enhancements
-.stat-card {
-  @apply bg-white rounded-3xl p-8 shadow-sm border border-gray-100 transition-all duration-300 group;
-}
-
-.stat-card:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
-}
-
-// Filter tabs active state
-.filter-btn-active {
-  @apply bg-gradient-to-r from-indigo-700 to-purple-700;
-}
-
-// Smooth page transition
 .page-enter {
   animation: fadeInUp 0.5s ease forwards;
 }

@@ -1,161 +1,69 @@
-# School Management System - Backend
+# SmartCampus Backend
 
-This is the backend for the School Management System, a web application for managing schools, students, professors, and administrators.
+Spring Boot 3 REST API providing authentication, role-based academic management (departments, majors, modules, students, professors, grades, absences, announcements, statistics), Excel student import, and file uploads.
 
-## Default Users
+## Structure & Responsibilities
 
-The application is configured to automatically create the following default users on startup:
+Base package: `src/main/java/org/sid/school_managementback/`
 
-1. **Administrator**
-   - Email: admin@example.com
-   - Password: password123
-   - Role: ADMINISTRATOR
+| Package / File | Responsibility |
+|---|---|
+| `SchoolManagementBackApplication.java` | Spring Boot entry point (`@EnableJpaRepositories`, `@EntityScan`). |
+| `config/` | `DataInitializer` (seeds default admin & professor accounts), `WebConfig` (CORS including `PATCH` + `/uploads/**` static handler), `ModelMapperConfig`. |
+| `security/` | `SecurityConfig`, `JwtUtil`, `JwtAuthenticationFilter`, `LoginRequest`, `JwtResponse` (stateless JWT auth + BCrypt). |
+| `controler/` | REST endpoints: `AuthController`, `ForgotPasswordController`, `AdminController`, `ProfController`, `StudentController`, `DepartementController`, `MajorController`, `ModuleController`, `NoteController`, `AbsenceController`, `PostController`, `StatisticsController`, and reusable `GenericController`. |
+| `service/` & `serviceImpl/` | Business logic interfaces and implementations (`StudentServiceImpl` with POI Excel import, `NoteServiceImpl` with average/observation calculation, `MajorServiceImpl`, `ModuleServiceImpl`, `FileStorageService`, `EmailService`, `StatisticsService`, etc.). |
+| `entity/` | JPA entities (`User`, `Admin`, `Professor`, `Student`, `Departement`, `Major`, `Module`, `Note`, `Absence`, `Post`) and enums (`RoleName`, `ExamType`, `SessionType`, `PostType`). |
+| `DTO/` & `mapper/` | Request/response DTOs and MapStruct mappers (`GenericMapper` + domain mappers). |
+| `Repository/` | Spring Data JPA repositories with custom JPQL queries. |
+| `exception/` | `ResourceNotFoundException`, `EntityNotFoundException`, `ErrorResponse`. |
+| `src/main/resources/application.properties` | Server, MySQL/JPA, mail, frontend URL, and upload directory settings. |
+| `Dockerfile` | Multi-stage Maven + Temurin 21 Alpine image exposing port `8090`. |
 
-2. **Professor**
-   - Email: professor@example.com
-   - Password: password123
-   - Role: PROFESSOR
+## Key Interactions
 
-3. **Student**
-   - Email: student@example.com
-   - Password: password123
-   - Role: STUDENT
+- **Frontend (`SmartCampus-frontend`)**: Consumes `/auth/**`, `/api/**`, and `/uploads/**` directly in dev (`http://localhost:8090`) or via Nginx reverse proxy in Docker.
+- **Database**: Connects to MySQL (`smartcampus_db`) using `SPRING_DATASOURCE_*` environment variables (overridden in `docker-compose.yml` and `K8S/BACK/backend-deployment.yaml`).
+- **Uploads**: `FileStorageService` stores sanitized images (`uploads/posts`) and PDFs (`uploads/pdfs`) under `app.upload.dir`.
 
-## How to Run the Application
+## Key Dependencies (`pom.xml`)
 
-1. Make sure you have Java 17 installed
-2. Clone the repository
-3. Navigate to the project directory
-4. Run the application using Maven:
-   ```
-   mvn spring-boot:run
-   ```
-5. The application will start and create the default users automatically
+- Spring Boot 3.1 (`web`, `data-jpa`, `security`, `validation`, `mail`)
+- MySQL Connector/J & H2 (runtime)
+- `io.jsonwebtoken` (`jjwt` 0.11.5) for JWT generation/validation
+- MapStruct 1.5.5 + ModelMapper 3.1.1 + Lombok
+- Apache POI (`poi-ooxml` 5.2.3) for Excel `.xlsx`/`.xls` student import
 
-## Accessing the H2 Database Console
+## Configuration & Environment Variables
 
-To verify that the users have been created:
+| Property | Env Var | Default |
+|---|---|---|
+| `spring.datasource.url` | `SPRING_DATASOURCE_URL` | `jdbc:mysql://localhost:3306/smartcampus_db?createDatabaseIfNotExist=true` |
+| `spring.datasource.username` | `SPRING_DATASOURCE_USERNAME` | `root` |
+| `spring.datasource.password` | `SPRING_DATASOURCE_PASSWORD` | *(empty)* |
+| `spring.mail.username` | `MAIL_USERNAME` | *(empty)* |
+| `spring.mail.password` | `MAIL_PASSWORD` | *(empty)* |
+| `app.frontend.url` | `APP_FRONTEND_URL` | `http://localhost:4200` |
+| `app.upload.dir` | `APP_UPLOAD_DIR` | `uploads` |
 
-1. Go to http://localhost:8090/h2-console
-2. Use the following connection details:
-   - JDBC URL: jdbc:h2:mem:testdb
-   - Username: sa
-   - Password: (leave empty)
-3. Click "Connect"
-4. Run the following SQL query to see the users:
-   ```sql
-   SELECT * FROM users;
-   ```
+## Build, Run & Test
 
-## Authentication and Authorization
+```bash
+# Compile
+./mvnw test-compile
 
-The system uses JWT (JSON Web Token) for stateless authentication. There are three roles in the system:
+# Run unit tests (does not require MySQL)
+./mvnw test -Dtest=FileStorageServiceTest
 
-- ADMINISTRATOR: Has full access to all features
-- PROFESSOR: Has access to view students and other professors
-- STUDENT: Has limited access to view their own information
+# Package JAR
+./mvnw clean package -DskipTests
 
-### Authentication Endpoints
-
-#### Register a new user
-
-```
-POST /api/auth/register
-```
-
-Request body:
-```json
-{
-  "firstName": "John",
-  "lastName": "Doe",
-  "email": "john.doe@example.com",
-  "password": "password123",
-  "phoneNumber": "+1234567890",
-  "role": "STUDENT"
-}
+# Run locally
+./mvnw spring-boot:run
 ```
 
-#### Login
+## Extending the Backend
 
-```
-POST /api/auth/login
-```
-
-Request body:
-```json
-{
-  "email": "john.doe@example.com",
-  "password": "password123"
-}
-```
-
-Response:
-```json
-{
-  "token": "eyJhbGciOiJIUzUxMiJ9...",
-  "type": "Bearer",
-  "id": 1,
-  "email": "john.doe@example.com",
-  "role": "STUDENT"
-}
-```
-
-### User Endpoints
-
-#### Get all users (ADMINISTRATOR, PROFESSOR only)
-
-```
-GET /api/users
-```
-
-#### Get user by ID (All authenticated users)
-
-```
-GET /api/users/{id}
-```
-
-#### Create a new user (ADMINISTRATOR only)
-
-```
-POST /api/users
-```
-
-#### Delete a user (ADMINISTRATOR only)
-
-```
-DELETE /api/users/{id}
-```
-
-#### Find user by email (ADMINISTRATOR or the user themselves)
-
-```
-GET /api/users/by-email?email=john.doe@example.com
-```
-
-#### Check if a user exists by email (Public)
-
-```
-GET /api/users/exists-by-email?email=john.doe@example.com
-```
-
-## Security Configuration
-
-The security configuration is set up to:
-
-1. Use stateless JWT authentication
-2. Allow CORS from any origin
-3. Permit access to authentication endpoints without authentication
-4. Require authentication for all other endpoints
-5. Apply role-based authorization using Spring Security's @PreAuthorize annotations
-
-## Integration with Angular Frontend
-
-To integrate with an Angular frontend:
-
-1. The frontend should store the JWT token in localStorage or sessionStorage
-2. Include the token in the Authorization header for all API requests:
-   ```
-   Authorization: Bearer eyJhbGciOiJIUzUxMiJ9...
-   ```
-3. Implement role-based UI components based on the user's role
-4. Handle token expiration and refresh
+1. Add a JPA entity in `entity/`, DTO in `DTO/`, MapStruct mapper extending `GenericMapper` in `mapper/`, and repository extending `GenericRepository` in `Repository/`.
+2. Extend `GenericServiceImpl` in `serviceImpl/` and `GenericController` in `controler/` to inherit standard CRUD endpoints automatically.
+3. For file uploads, inject `FileStorageService` rather than writing raw `Files.copy` calls.

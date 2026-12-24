@@ -1,10 +1,9 @@
 import { environment } from '../../../../environments/environment';
 import { Component } from '@angular/core';
-import { MajorService } from 'src/app/components/services/major.service';
+import { MajorService } from 'src/app/services/major.service';
 import { GenericCrudComponent } from '../generic-crud-component/generic-crud-component.component';
 import { Major } from 'src/app/models/major.model';
 import { CommonModule } from '@angular/common';
-import { HttpClientModule } from '@angular/common/http';
 import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
@@ -21,7 +20,6 @@ import { MatSelectModule } from '@angular/material/select';
   selector: 'app-major-managmaent',
   imports: [
     CommonModule,
-    HttpClientModule,
     MatCardModule,
     MatIconModule,
     MatButtonModule,

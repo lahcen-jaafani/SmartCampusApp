@@ -1,31 +1,26 @@
-import { BreakpointObserver, MediaMatcher } from '@angular/cdk/layout';
-import { Component, OnInit, ViewChild, ViewEncapsulation } from '@angular/core';
-import { Subscription } from 'rxjs';
-import { MatSidenav, MatSidenavContent } from '@angular/material/sidenav';
-import { CoreService } from 'src/app/services/core.service';
-
-import { filter } from 'rxjs/operators';
-import { NavigationEnd, Router } from '@angular/router';
-import { NavService } from '../../services/nav.service';
-import { RouterModule } from '@angular/router';
-import { MaterialModule } from 'src/app/material.module';
+import { BreakpointObserver } from '@angular/cdk/layout';
+import { Component, OnDestroy, ViewChild, ViewEncapsulation } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { NavigationEnd, Router, RouterModule } from '@angular/router';
+import { Subscription } from 'rxjs';
+import { filter } from 'rxjs/operators';
+import { MatSidenav, MatSidenavContent } from '@angular/material/sidenav';
 import { NgScrollbarModule } from 'ngx-scrollbar';
 import { TablerIconsModule } from 'angular-tabler-icons';
+import { CoreService } from 'src/app/services/core.service';
+import { MaterialModule } from 'src/app/material.module';
 import { HeaderComponent } from './header/header.component';
 import { SidebarComponent } from './sidebar/sidebar.component';
 import { AppNavItemComponent } from './sidebar/nav-item/nav-item.component';
 import { navItems } from './sidebar/sidebar-data';
 import { AppTopstripComponent } from './top-strip/topstrip.component';
-import {AuthService} from "../../components/services/auth.service";
-
 
 const MOBILE_VIEW = 'screen and (max-width: 768px)';
 const TABLET_VIEW = 'screen and (min-width: 769px) and (max-width: 1024px)';
 
-
 @Component({
   selector: 'app-full',
+  standalone: true,
   imports: [
     RouterModule,
     AppNavItemComponent,
@@ -35,85 +30,60 @@ const TABLET_VIEW = 'screen and (min-width: 769px) and (max-width: 1024px)';
     NgScrollbarModule,
     TablerIconsModule,
     HeaderComponent,
-    AppTopstripComponent
+    AppTopstripComponent,
   ],
   templateUrl: './full.component.html',
   styleUrls: [],
-  encapsulation: ViewEncapsulation.None
+  encapsulation: ViewEncapsulation.None,
 })
-export class FullComponent implements OnInit {
+export class FullComponent implements OnDestroy {
   navItems = navItems;
 
-  @ViewChild('leftsidenav')
-  public sidenav: MatSidenav;
-  resView = false;
+  @ViewChild('leftsidenav') public sidenav!: MatSidenav;
   @ViewChild('content', { static: true }) content!: MatSidenavContent;
-  //get options from service
+
   options = this.settings.getOptions();
-  private layoutChangesSubscription = Subscription.EMPTY;
+  private subscriptions = new Subscription();
   private isMobileScreen = false;
-  private isContentWidthFixed = true;
-  private isCollapsedWidthFixed = false;
-  private htmlElement!: HTMLHtmlElement;
 
   get isOver(): boolean {
     return this.isMobileScreen;
   }
 
-
   constructor(
     private settings: CoreService,
     private router: Router,
-    private authService:AuthService,
-    private breakpointObserver: BreakpointObserver,
+    private breakpointObserver: BreakpointObserver
   ) {
-    this.htmlElement = document.querySelector('html')!;
-    this.layoutChangesSubscription = this.breakpointObserver
-      .observe([MOBILE_VIEW, TABLET_VIEW])
-      .subscribe((state) => {
-        // SidenavOpened must be reset true when layout changes
+    this.subscriptions.add(
+      this.breakpointObserver.observe([MOBILE_VIEW, TABLET_VIEW]).subscribe((state) => {
         this.options.sidenavOpened = true;
         this.isMobileScreen = state.breakpoints[MOBILE_VIEW];
-        if (this.options.sidenavCollapsed == false) {
+        if (!this.options.sidenavCollapsed) {
           this.options.sidenavCollapsed = state.breakpoints[TABLET_VIEW];
         }
-      });
+      })
+    );
 
-    // Initialize project theme with options
-
-
-    // This is for scroll to top
-    this.router.events
-      .pipe(filter((event) => event instanceof NavigationEnd))
-      .subscribe((e) => {
-        this.content.scrollTo({ top: 0 });
-      });
+    this.subscriptions.add(
+      this.router.events
+        .pipe(filter((event) => event instanceof NavigationEnd))
+        .subscribe(() => this.content?.scrollTo({ top: 0 }))
+    );
   }
 
-  ngOnInit(): void { }
-
-  ngOnDestroy() {
-    this.layoutChangesSubscription.unsubscribe();
+  ngOnDestroy(): void {
+    this.subscriptions.unsubscribe();
   }
 
-  toggleCollapsed() {
-    this.isContentWidthFixed = false;
+  toggleCollapsed(): void {
     this.options.sidenavCollapsed = !this.options.sidenavCollapsed;
-    this.resetCollapsedState();
+    setTimeout(() => this.settings.setOptions(this.options), 400);
   }
 
-  resetCollapsedState(timer = 400) {
-    setTimeout(() => this.settings.setOptions(this.options), timer);
-  }
+  onSidenavClosedStart(): void {}
 
-  onSidenavClosedStart() {
-    this.isContentWidthFixed = false;
-  }
-
-  onSidenavOpenedChange(isOpened: boolean) {
-    this.isCollapsedWidthFixed = !this.isOver;
+  onSidenavOpenedChange(isOpened: boolean): void {
     this.options.sidenavOpened = isOpened;
-    //this.settings.setOptions(this.options);
   }
-
 }

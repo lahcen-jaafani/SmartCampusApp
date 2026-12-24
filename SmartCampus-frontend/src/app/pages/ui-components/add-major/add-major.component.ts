@@ -1,7 +1,7 @@
 import { environment } from '../../../../environments/environment';
 import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule, FormsModule } from '@angular/forms';
-import { HttpClient, HttpClientModule } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { CommonModule } from '@angular/common';
 import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -12,17 +12,16 @@ import { Router } from '@angular/router';
 
 import { Major } from 'src/app/models/major.model';
 import { Departement } from 'src/app/models/departement.model';
-import { MajorService } from 'src/app/components/services/major.service';
+import { MajorService } from 'src/app/services/major.service';
 import { MatOptionModule } from '@angular/material/core';
 import { MatSelectModule } from '@angular/material/select';
-import { UserService } from 'src/app/components/services/user.service';
+import { UserService } from 'src/app/services/user.service';
 
 @Component({
   selector: 'app-add-major',
   standalone: true,
   imports: [
     CommonModule,
-    HttpClientModule,
     ReactiveFormsModule,
     FormsModule,
     MatCardModule,

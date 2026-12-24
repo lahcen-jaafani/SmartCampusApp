@@ -1,5 +1,5 @@
 import { environment } from '../../../../environments/environment';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import {
   FormBuilder,
   FormGroup,
@@ -20,7 +20,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatCardModule } from '@angular/material/card';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import Swal from "sweetalert2";
-import {MajorService} from "../../../components/services/major.service";
+import {MajorService} from "../../../services/major.service";
 
 @Component({
   selector: 'app-add-student',
@@ -40,7 +40,7 @@ import {MajorService} from "../../../components/services/major.service";
   templateUrl: './add-student.component.html',
   styleUrls: ['./add-student.component.scss']
 })
-export class AddStudentComponent implements OnInit {
+export class AddStudentComponent implements OnInit, OnDestroy {
   form!: FormGroup;
   majors: any[] = [];
   years: string[] = [];
@@ -107,7 +107,7 @@ export class AddStudentComponent implements OnInit {
           timer: 2000
         });
 
-        this.router.navigate(['/ui-components/students']);
+        this.router.navigate(['/ui-components/etudiants']);
         this.form.reset();
         this.form.patchValue({ role: 'STUDENT' });
       },
@@ -194,7 +194,7 @@ export class AddStudentComponent implements OnInit {
           timer: 3000
         });
         this.selectedFile = null;
-        this.router.navigate(['/ui-components/students']);
+        this.router.navigate(['/ui-components/etudiants']);
       },
       error: (err) => {
         this.isImporting = false;
@@ -208,5 +208,11 @@ export class AddStudentComponent implements OnInit {
         console.error('Import error:', err);
       }
     });
+  }
+
+  ngOnDestroy(): void {
+    if (this.importProgressInterval) {
+      clearInterval(this.importProgressInterval);
+    }
   }
 }

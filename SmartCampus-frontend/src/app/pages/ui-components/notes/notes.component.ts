@@ -4,7 +4,6 @@ import { MatTableModule } from '@angular/material/table';
 import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatButtonModule } from '@angular/material/button';
-import { HttpClientModule } from '@angular/common/http';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatOptionModule } from '@angular/material/core';
 import { MatInputModule } from '@angular/material/input';
@@ -18,12 +17,12 @@ import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatNativeDateModule } from '@angular/material/core';
 
-import { UserService } from '../../../components/services/user.service';
-import { ModuleService } from '../../../components/services/module.service';
-import { MajorService } from 'src/app/components/services/major.service';
+import { UserService } from '../../../services/user.service';
+import { ModuleService } from '../../../services/module.service';
+import { MajorService } from 'src/app/services/major.service';
 import Swal from 'sweetalert2';
-import { NotesService } from "../../../components/services/note.service";
-import { AuthService } from "../../../components/services/auth.service";
+import { NotesService } from "../../../services/note.service";
+import { AuthService } from "../../../services/auth.service";
 import { Subscription } from "rxjs";
 import {User} from "../../../models/User.model";
 
@@ -33,7 +32,6 @@ import {User} from "../../../models/User.model";
   standalone: true,
   imports: [
     CommonModule,
-    HttpClientModule,
     MatCardModule,
     MatButtonModule,
     MatMenuModule,
@@ -287,7 +285,7 @@ export class NotesComponent implements OnInit, OnDestroy {
       },
       error: (err) => {
         console.error('Error saving notes:', err);
-        Swal.fire('Erreur', err.error.message || 'Échec lors de l\'enregistrement', 'error');
+        Swal.fire('Erreur', err?.error?.message || "Échec lors de l'enregistrement", 'error');
       }
     });
   }

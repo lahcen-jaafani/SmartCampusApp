@@ -1,10 +1,9 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { MatCardModule } from '@angular/material/card';
 import { MatTableModule } from '@angular/material/table';
 import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatButtonModule } from '@angular/material/button';
-import { HttpClientModule } from '@angular/common/http';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatOptionModule } from '@angular/material/core';
 import { MatInputModule } from '@angular/material/input';
@@ -18,14 +17,14 @@ import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatNativeDateModule } from '@angular/material/core';
 
-import { UserService } from '../../../components/services/user.service';
-import { ModuleService } from '../../../components/services/module.service';
-import { AbsenceService } from '../../../components/services/absence.service';
-import { MajorService } from 'src/app/components/services/major.service';
+import { UserService } from '../../../services/user.service';
+import { ModuleService } from '../../../services/module.service';
+import { AbsenceService } from '../../../services/absence.service';
+import { MajorService } from 'src/app/services/major.service';
 import Swal from 'sweetalert2';
 import {User} from "../../../models/User.model";
 import {Subscription} from "rxjs";
-import {AuthService} from "../../../components/services/auth.service";
+import {AuthService} from "../../../services/auth.service";
 
 @Component({
   selector: 'app-absences',
@@ -33,7 +32,6 @@ import {AuthService} from "../../../components/services/auth.service";
   standalone: true,
   imports: [
     CommonModule,
-    HttpClientModule,
     MatCardModule,
     MatButtonModule,
     MatMenuModule,
@@ -52,7 +50,7 @@ import {AuthService} from "../../../components/services/auth.service";
     MatNativeDateModule
   ]
 })
-export class AbsencesComponent implements OnInit {
+export class AbsencesComponent implements OnInit, OnDestroy {
   modules: any[] = [];
   majors: any[] = [];
   selectedTimeSlot: string = '';
@@ -130,8 +128,7 @@ export class AbsencesComponent implements OnInit {
 
 
   ngOnInit(): void {
-
-    this.loadMajors();
+    this.generateAnneesUniversitaires();
     this.userSubscription = this.authService.getCurrentUser$().subscribe({
       next: (user: User | null) => {
         if (user?.id) {
@@ -141,7 +138,6 @@ export class AbsencesComponent implements OnInit {
 
           this.loadMajors();
           this.loadModules();
-          this.generateAnneesUniversitaires();
         } else {
           this.handleUnauthenticatedUser();
         }
@@ -151,7 +147,10 @@ export class AbsencesComponent implements OnInit {
         this.handleUnauthenticatedUser();
       }
     });
+  }
 
+  ngOnDestroy(): void {
+    this.userSubscription?.unsubscribe();
   }
   private handleUnauthenticatedUser(): void {
     this.userFullName = '';
@@ -183,7 +182,8 @@ export class AbsencesComponent implements OnInit {
       return;
     }
 
-    const dateStr = this.selectedDate.toISOString().split('T')[0];
+    const d = this.selectedDate;
+    const dateStr = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     const absents = Object.keys(this.absentMap).filter(id => this.absentMap[+id]);
 
     if (absents.length === 0) {

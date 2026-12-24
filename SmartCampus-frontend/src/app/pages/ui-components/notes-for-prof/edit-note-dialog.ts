@@ -136,9 +136,13 @@ export class EditNoteDialogComponent {
   ) {}
 
   calculateAverage(): number {
-    const cc1 = parseFloat(this.data.note.cc1) || 0;
-    const cc2 = parseFloat(this.data.note.cc2) || 0;
-    return (cc1 + cc2) / 2;
+    if (this.data.isRetake && this.data.note.nr !== null && this.data.note.nr !== undefined && this.data.note.nr !== '') {
+      const nr = Number(this.data.note.nr);
+      return Number.isNaN(nr) ? 0 : nr;
+    }
+    const cc1 = Number(this.data.note.cc1);
+    const cc2 = Number(this.data.note.cc2);
+    return ((Number.isNaN(cc1) ? 0 : cc1) + (Number.isNaN(cc2) ? 0 : cc2)) / 2;
   }
 
   onCancel(): void {
@@ -146,13 +150,14 @@ export class EditNoteDialogComponent {
   }
 
   onSave(): void {
+    const parsedNr = this.data.note.nr !== null && this.data.note.nr !== undefined && this.data.note.nr !== ''
+      ? Number(this.data.note.nr)
+      : null;
     const updatedNote = {
       ...this.data.note,
       moyenne: this.calculateAverage(),
-      nr: this.data.isRetake ? (parseFloat(this.data.note.nr) || null) : null
+      nr: this.data.isRetake && parsedNr !== null && !Number.isNaN(parsedNr) ? parsedNr : null,
     };
     this.dialogRef.close(updatedNote);
   }
 }
-
-// SC-91 : Utilise NoteDto / NoteRequestDTO ainsi que les enums ExamType et SessionType

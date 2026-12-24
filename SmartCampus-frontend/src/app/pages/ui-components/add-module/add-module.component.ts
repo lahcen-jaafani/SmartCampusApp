@@ -1,5 +1,4 @@
 import { CommonModule } from '@angular/common';
-import { HttpClientModule } from '@angular/common/http';
 import { Component, OnInit } from '@angular/core';
 import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
@@ -7,20 +6,19 @@ import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
-import { ModuleService } from 'src/app/components/services/module.service';
-import { UserService } from 'src/app/components/services/user.service';
-import { MajorService } from 'src/app/components/services/major.service';
+import { ModuleService } from 'src/app/services/module.service';
+import { UserService } from 'src/app/services/user.service';
+import { MajorService } from 'src/app/services/major.service';
 import { MatOptionModule } from '@angular/material/core';
 import { MatSelectModule } from '@angular/material/select';
 import { Router } from '@angular/router';
-import {ProfService} from "../../../components/services/Prof.service";
+import {ProfService} from "../../../services/Prof.service";
 
 @Component({
   selector: 'app-add-module',
   standalone: true,
   imports: [
     CommonModule,
-    HttpClientModule,
     ReactiveFormsModule,
     FormsModule,
     MatCardModule,

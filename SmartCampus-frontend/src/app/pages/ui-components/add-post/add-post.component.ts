@@ -1,7 +1,7 @@
 import { environment } from '../../../../environments/environment';
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { HttpClient, HttpClientModule } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -25,7 +25,6 @@ interface Post {
   standalone: true,
   imports: [
     CommonModule,
-    HttpClientModule,
     ReactiveFormsModule,
     MatCardModule,
     MatFormFieldModule,
@@ -75,7 +74,7 @@ export class AddPostComponent {
     this.http.post<Post>(`${this.backendUrl}/api/posts`, formData)
       .subscribe(post => {
         this.posts.unshift(post);
-        this.form.reset({ type: 'ANNONCE' });
+        this.form.reset({ type: 'ACTUALITE' });
         this.selectedFile = null;
         this.router.navigate(['/ui-components/anounces']);
       });

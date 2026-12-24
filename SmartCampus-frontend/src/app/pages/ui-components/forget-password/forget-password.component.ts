@@ -24,6 +24,9 @@ export class ForgetPasswordComponent {
   });
 
   submit() {
+    if (this.form.invalid) {
+      return;
+    }
     this.http.post(environment.apiUrl + '/auth/forgot-password', this.form.value, { responseType: 'text' }).subscribe({
       next: () => alert('Check your email for reset link'),
       error: () => alert('Error sending reset email')

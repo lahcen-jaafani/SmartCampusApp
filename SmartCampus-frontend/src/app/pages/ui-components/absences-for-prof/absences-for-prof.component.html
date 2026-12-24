@@ -69,10 +69,10 @@
     <ng-container matColumnDef="justification">
       <th mat-header-cell *matHeaderCellDef> Statut </th>
       <td mat-cell *matCellDef="let absence">
-        <span [class]="absence.justification ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'"
+        <span [ngClass]="(absence.justification && absence.justification.toLowerCase() !== 'non justifié') ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'"
               class="px-2 py-1 rounded-full text-xs font-medium flex items-center gap-1 w-fit">
-          <mat-icon class="text-sm">{{ absence.justification ? 'check_circle' : 'cancel' }}</mat-icon>
-          {{ absence.justification }}
+          <mat-icon class="text-sm">{{ (absence.justification && absence.justification.toLowerCase() !== 'non justifié') ? 'check_circle' : 'cancel' }}</mat-icon>
+          {{ absence.justification || 'Non justifiée' }}
         </span>
       </td>
     </ng-container>

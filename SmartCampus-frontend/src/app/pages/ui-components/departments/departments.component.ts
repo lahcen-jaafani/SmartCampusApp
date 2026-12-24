@@ -1,6 +1,6 @@
 import { environment } from '../../../../environments/environment';
 import { Component } from '@angular/core';
-import { DepartementService } from 'src/app/components/services/departement.service';
+import { DepartementService } from 'src/app/services/departement.service';
 import { Departement } from 'src/app/models/departement.model';
 import { GenericCrudComponent } from '../generic-crud-component/generic-crud-component.component';
 import { CommonModule } from '@angular/common';
@@ -8,21 +8,19 @@ import { MatCardModule } from '@angular/material/card';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { RouterModule } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
-import { HttpClientModule } from '@angular/common/http';
 import { MatButtonModule } from '@angular/material/button';
 import { MatMenuModule } from '@angular/material/menu';
-import { UserService } from 'src/app/components/services/user.service';
+import { UserService } from 'src/app/services/user.service';
 import { switchMap, map } from 'rxjs/operators';
 import { forkJoin, of } from 'rxjs';
-import {ProfService} from "../../../components/services/Prof.service";
-import {AuthService} from "../../../components/services/auth.service";
+import {ProfService} from "../../../services/Prof.service";
+import {AuthService} from "../../../services/auth.service";
 
 @Component({
   selector: 'app-departments',
   standalone: true,
   imports: [
     CommonModule,
-    HttpClientModule,
     MatCardModule,
     MatIconModule,
     MatButtonModule,

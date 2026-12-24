@@ -1,16 +1,14 @@
 import { Component, OnInit } from '@angular/core';
 import { Module } from 'src/app/models/Module.model';
-import { ModuleService } from 'src/app/components/services/module.service';
+import { ModuleService } from 'src/app/services/module.service';
 import { User } from 'src/app/models/User.model';
-import { UserService } from 'src/app/components/services/user.service';
-import { MajorService } from 'src/app/components/services/major.service';
+import { UserService } from 'src/app/services/user.service';
+import { MajorService } from 'src/app/services/major.service';
 import { Major } from 'src/app/models/major.model';
 
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
-import { HttpClientModule } from '@angular/common/http';
-
 import { MatCardModule } from '@angular/material/card';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatOptionModule } from '@angular/material/core';
@@ -30,7 +28,6 @@ import {MatDividerModule} from "@angular/material/divider";
   styleUrls: ['./modules.component.scss'],
   imports: [
     CommonModule,
-    HttpClientModule,
     MatCardModule,
     MatButtonModule,
     MatTooltipModule,

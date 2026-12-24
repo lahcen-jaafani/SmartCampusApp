@@ -1,23 +1,18 @@
 import { Component } from '@angular/core';
-import { CoreService } from 'src/app/services/core.service';
 import { CommonModule } from '@angular/common';
 import { RouterOutlet } from '@angular/router';
+import { CoreService } from 'src/app/services/core.service';
 import { MaterialModule } from 'src/app/material.module';
 
 @Component({
   selector: 'app-blank',
+  standalone: true,
   templateUrl: './blank.component.html',
   styleUrls: [],
-  imports: [ MaterialModule, CommonModule],
+  imports: [MaterialModule, CommonModule, RouterOutlet],
 })
 export class BlankComponent {
-  private htmlElement!: HTMLHtmlElement;
-
   options = this.settings.getOptions();
 
-  constructor(private settings: CoreService) {
-    this.htmlElement = document.querySelector('html')!;
-  }
-
-
+  constructor(private settings: CoreService) {}
 }

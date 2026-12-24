@@ -1,8 +1,8 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
-import { AbsenceService } from "../../../components/services/absence.service";
-import { ModuleService } from "../../../components/services/module.service";
+import { AbsenceService } from "../../../services/absence.service";
+import { ModuleService } from "../../../services/module.service";
 
-import { AuthService } from "../../../components/services/auth.service";
+import { AuthService } from "../../../services/auth.service";
 import { Subscription, forkJoin } from "rxjs";
 import { CommonModule, DatePipe } from "@angular/common";
 import { MatIconModule } from "@angular/material/icon";
@@ -10,7 +10,7 @@ import { MatTableModule } from "@angular/material/table";
 import { MatCardModule } from "@angular/material/card";
 import { MatDividerModule } from "@angular/material/divider";
 import { MatToolbarModule } from "@angular/material/toolbar";
-import {ProfService} from "../../../components/services/Prof.service";
+import {ProfService} from "../../../services/Prof.service";
 
 @Component({
   selector: 'app-mes-absences',

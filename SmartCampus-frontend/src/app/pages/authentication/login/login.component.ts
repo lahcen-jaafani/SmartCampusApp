@@ -12,7 +12,7 @@ import {MatInputModule} from "@angular/material/input";
 import {MatIconModule} from "@angular/material/icon";
 import {MatCheckboxModule} from "@angular/material/checkbox";
 import {CommonModule} from "@angular/common";
-import {AuthService} from "../../../components/services/auth.service";
+import {AuthService} from "../../../services/auth.service";
 
 
 @Component({
@@ -53,9 +53,9 @@ export class LoginComponent {
             console.warn('User data is missing in the response:', res);
           }
 
-          this.router.navigate(['/dashboard']);
+          this.router.navigate(['/tableauBord']);
         },
-        error: (err) => alert('Login failed: ' + (err.error.message || 'Invalid credentials')),
+        error: (err) => alert('Login failed: ' + (err?.error?.message || 'Invalid credentials')),
       });
     }
   }

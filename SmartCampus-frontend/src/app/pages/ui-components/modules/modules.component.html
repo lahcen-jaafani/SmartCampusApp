@@ -25,7 +25,7 @@
     </mat-label>
     <mat-select [(ngModel)]="selectedMajorId" (selectionChange)="onMajorOrSemesterChange()">
       <mat-option *ngFor="let major of majors" [value]="major.id">
-        <mat-icon [class]="getMajorIcon(major.name)" class="mr-2"></mat-icon>
+        <mat-icon class="mr-2">{{ getMajorIcon(major.name) }}</mat-icon>
         {{ major.name }}
       </mat-option>
     </mat-select>

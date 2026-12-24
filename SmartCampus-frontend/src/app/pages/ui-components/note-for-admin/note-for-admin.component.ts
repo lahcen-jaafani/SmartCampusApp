@@ -1,8 +1,8 @@
 import {Component, OnInit} from '@angular/core';
 import {StudentWithNotes} from "../../../models/StudentWithNotes.model";
-import {StudentService} from "../../../components/services/Student.service";
-import {MajorService} from "../../../components/services/major.service";
-import {ModuleService} from "../../../components/services/module.service";
+import {StudentService} from "../../../services/Student.service";
+import {MajorService} from "../../../services/major.service";
+import {ModuleService} from "../../../services/module.service";
 import {MatDialog} from "@angular/material/dialog";
 import Swal from "sweetalert2";
 import {Note} from "../../../models/Note.model";

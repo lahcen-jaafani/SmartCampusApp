@@ -62,7 +62,7 @@ export class ResetPasswordComponent implements OnInit {
       .subscribe({
         next: (response) => {
           alert('Your password has been reset successfully.');
-          this.router.navigate(['/login']);
+          this.router.navigate(['/ui-components/login']);
         },
         error: (err) => {
           console.error(err);

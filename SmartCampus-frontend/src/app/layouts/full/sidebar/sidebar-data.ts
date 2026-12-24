@@ -66,9 +66,8 @@ export const navItems: NavItem[] = [
   {
     displayName: 'Gestion des Absences',
     iconName: 'user-off',
-    route: 'ui-components/absenceForProf',
+    route: '/ui-components/absenceForProf',
     roles: ['PROFESSOR']
-
   },
   {
     displayName: 'Mes Absences',

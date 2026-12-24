@@ -4,9 +4,9 @@ import Swal from 'sweetalert2';
 import { MatCard, MatCardContent, MatCardHeader, MatCardSubtitle, MatCardTitle } from "@angular/material/card";
 import { MatIcon } from '@angular/material/icon';
 import { StudentWithNotes } from "../../../models/StudentWithNotes.model";
-import { StudentService } from "../../../components/services/Student.service";
-import { MajorService } from "../../../components/services/major.service";
-import { ModuleService } from "../../../components/services/module.service";
+import { StudentService } from "../../../services/Student.service";
+import { MajorService } from "../../../services/major.service";
+import { ModuleService } from "../../../services/module.service";
 import { Note } from "../../../models/Note.model";
 import { MatFormField, MatLabel } from "@angular/material/form-field";
 import { MatOption, MatSelect } from "@angular/material/select";
@@ -18,10 +18,10 @@ import { MatTableModule } from '@angular/material/table';
 import { MatSortModule } from '@angular/material/sort';
 import { MatPaginatorModule } from '@angular/material/paginator';
 import { Subscription } from "rxjs";
-import { AuthService } from "../../../components/services/auth.service";
+import { AuthService } from "../../../services/auth.service";
 import { User } from "../../../models/User.model";
 import { EditNoteDialogComponent } from "./edit-note-dialog";
-import { NotesService } from "../../../components/services/note.service";
+import { NotesService } from "../../../services/note.service";
 
 @Component({
   selector: 'app-notes-for-prof',
