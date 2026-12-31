@@ -43,7 +43,14 @@ export class AppNavItemComponent implements OnChanges {
 
   }
   shouldDisplayItem(item: NavItem): boolean {
-    // Si pas de restriction de rôle, visible pour tous
+    // Items publics (toujours visibles, même sans authentification)
+    const publicItems = ['Accueil', 'Tableau de Bord', 'Départements', 'Filières', 'Modules', 'anounces'];
+    if (publicItems.includes(item.displayName!)) return true;
+
+    // Les autres items nécessitent une authentification
+    if (!this.authService.isAuthenticated()) return false;
+
+    // Si pas de restriction de rôle, visible pour tous les authentifiés
     if (!item.roles) return true;
 
     // Vérifie si le rôle actuel est autorisé

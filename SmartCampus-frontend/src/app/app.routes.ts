@@ -11,7 +11,11 @@ export const routes: Routes = [
     children: [
       { path: '', redirectTo: '/tableauBord', pathMatch: 'full' },
       { path: 'tableauBord', component: DashboardComponent },
-      { path: 'dashboard', redirectTo: '/tableauBord', pathMatch: 'full' },
+      {
+        path: 'tableauBord',
+        loadChildren: () =>
+          import('./pages/pages.routes').then((m) => m.PagesRoutes),
+      },
       {
         path: 'ui-components',
         loadChildren: () =>

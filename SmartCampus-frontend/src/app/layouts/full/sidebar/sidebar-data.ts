@@ -75,6 +75,33 @@ export const navItems: NavItem[] = [
     route: '/ui-components/my-absences',
     roles: ['STUDENT']
   },
+  {
+    displayName: 'Salles Disponibles',
+    iconName: 'list-details',
+    route: '/ui-components/salles-disponibles',
+  },
+  {
+    displayName: 'Nouvelle Réservation',
+    iconName: 'file-text',
+    route: '/ui-components/formulaire-reservation',
+  },
+  {
+    displayName: 'Mes Réservations',
+    iconName: 'building',
+    route: '/ui-components/mes-reservations',
+  },
+  {
+    displayName: 'Toutes les réservations (Admin)',
+    iconName: 'book',
+    route: '/ui-components/toutes-reservations',
+    roles: ['ADMINISTRATOR']
+  },
+  {
+    displayName: 'Ajouter une Salle (Admin)',
+    iconName: 'edit',
+    route: '/ui-components/ajouter-salle',
+    roles: ['ADMINISTRATOR']
+  },
 
 
 

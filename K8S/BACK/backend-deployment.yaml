@@ -14,7 +14,7 @@ spec:
     spec:
       containers:
         - name: smartcampus
-          image: lahcenjf/smartcampus-backend:v4
+          image: lahcenjf/smartcampus-backend:v5
           ports:
             - containerPort: 8090
           env:

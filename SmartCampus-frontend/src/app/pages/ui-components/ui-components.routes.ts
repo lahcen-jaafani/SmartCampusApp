@@ -27,6 +27,11 @@ import { NotesForProfComponent } from './notes-for-prof/notes-for-prof.component
 import { NoteForAdminComponent } from './note-for-admin/note-for-admin.component';
 import { NoteForStudentComponent } from './note-for-student/note-for-student.component';
 import { DashboardComponent } from './dashboard/dashboard.component';
+import { SallesDisponiblesComponent } from './reservations/salles-disponibles/salles-disponibles.component';
+import { FormulaireReservationComponent } from './reservations/formulaire-reservation/formulaire-reservation.component';
+import { MesReservationsComponent } from './reservations/mes-reservations/mes-reservations.component';
+import { AjouterSalleComponent } from './reservations/ajouter-salle/ajouter-salle.component';
+import { ToutesReservationsComponent } from './reservations/toutes-reservations/toutes-reservations.component';
 
 export const UiComponentsRoutes: Routes = [
   {
@@ -65,6 +70,12 @@ export const UiComponentsRoutes: Routes = [
       // Student routes
       { path: 'mes-notes', component: NoteForStudentComponent, canActivate: [AuthGuard, RoleGuard], data: { roles: ['STUDENT'] } },
       { path: 'my-absences', component: MesAbsencesComponent, canActivate: [AuthGuard, RoleGuard], data: { roles: ['STUDENT'] } },
+      // Réservations salles
+      { path: 'salles-disponibles', component: SallesDisponiblesComponent, canActivate: [AuthGuard] },
+      { path: 'formulaire-reservation', component: FormulaireReservationComponent, canActivate: [AuthGuard] },
+      { path: 'mes-reservations', component: MesReservationsComponent, canActivate: [AuthGuard] },
+      { path: 'toutes-reservations', component: ToutesReservationsComponent, canActivate: [AuthGuard, RoleGuard], data: { roles: ['ADMINISTRATOR'] } },
+      { path: 'ajouter-salle', component: AjouterSalleComponent, canActivate: [AuthGuard, RoleGuard], data: { roles: ['ADMINISTRATOR'] } },
     ],
   },
 ];
